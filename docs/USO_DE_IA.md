@@ -67,7 +67,7 @@ O agente executou cada etapa e corrigiu o que as ferramentas apontaram. Registro
 
 - O código foi gerado pelo agente e verificado por execução real de testes e ferramentas; ainda assim deve ser
   lido e compreendido pela equipe antes da entrega/apresentação.
-- Itens a preencher pela equipe: nomes dos integrantes em `src/main/resources/app.properties` (`app.integrantes`).
+- Integrantes informados pela equipe e registrados em `src/main/resources/app.properties` (`app.integrantes`).
 - Recomenda-se executar o perfil `dependency-check` numa máquina com acesso à internet antes da entrega.
 - O histórico completo da sessão (prompts e respostas) fica disponível na própria ferramenta; os commits deste
   repositório trazem o trailer `Co-Authored-By` identificando a participação do agente.

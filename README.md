@@ -169,4 +169,6 @@ src/test/java/...            unitários, integracao, caixapreta, seguranca, e2e
 
 ## 9. Integrantes
 
-Preencha em `src/main/resources/app.properties` (`app.integrantes`), exibido na tela **Sobre**.
+- Rafaela Beber Coelho
+
+A lista é exibida na tela **Sobre** e fica em `src/main/resources/app.properties` (`app.integrantes`, nomes separados por ";").
