@@ -1,0 +1,62 @@
+# Gera o instalador do Windows (.msi) e uma versão portátil (.zip) em uma máquina Windows do GitHub.
+# O jpackage só gera pacotes para o sistema em que roda, por isso o build é feito aqui e não no Linux.
+# Resultado: aba "Actions" → execução → "Artifacts" → gerenciador-eventos-windows.
+name: Instalador Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "claude/**", "main" ]
+    paths:
+      - "src/**"
+      - "pom.xml"
+      - ".github/workflows/instalador-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: WiX Toolset 3 (exigido pelo jpackage para .msi)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            $wix = Get-ChildItem "C:\Program Files (x86)" -Filter "WiX Toolset v3*" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $wix) { choco install wixtoolset -y --no-progress; $wix = Get-ChildItem "C:\Program Files (x86)" -Filter "WiX Toolset v3*" -Directory | Select-Object -First 1 }
+            "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      - name: Testes unitários
+        run: mvn -B test
+
+      - name: Instalador .msi
+        run: mvn -B -Pinstaller package -DskipTests -Djpackage.type=msi
+
+      - name: Versão portátil (app-image)
+        run: |
+          mvn -B -Pinstaller package -DskipTests -Djpackage.type=app-image
+          cd target/instalador
+          pwsh -Command "Compress-Archive -Path GerenciadorEventos -DestinationPath GerenciadorEventos-portatil-windows.zip"
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gerenciador-eventos-windows
+          path: |
+            target/instalador/*.msi
+            target/instalador/*.zip
+          if-no-files-found: error
+          retention-days: 90
