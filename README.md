@@ -140,6 +140,10 @@ cria atalho no menu e usa o ícone próprio. Os dados ficam em `~/.gerenciador-e
 de instalação. Testado: `.deb` gerado e executado em Linux (captura acima).
 Instalar no Debian/Ubuntu: `sudo apt install ./target/instalador/gerenciadoreventos_1.0.0_amd64.deb`.
 
+**Windows sem precisar de máquina Windows:** o workflow [`.github/workflows/instalador-windows.yml`](.github/workflows/instalador-windows.yml)
+gera, a cada push (ou manualmente em *Actions → Instalador Windows → Run workflow*), o instalador `.msi` e uma
+versão portátil `.zip`. Baixe em *Actions* → execução mais recente → *Artifacts* → `gerenciador-eventos-windows`.
+
 ## 7. Documentação
 
 | Documento | Conteúdo |

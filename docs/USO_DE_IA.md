@@ -63,6 +63,10 @@ O agente executou cada etapa e corrigiu o que as ferramentas apontaram. Registro
 8. **Instalador** — o `.deb` exigiu `fakeroot`; opções de atalho/menu variam por tipo de pacote, então foram
    criados perfis ativados por `-Djpackage.type` para não quebrar o `app-image`.
 
+9. **Instalador do Windows** — o `jpackage` não gera pacotes para outro sistema operacional. Decisão: um
+   workflow do GitHub Actions em máquina Windows (`windows-2022`, WiX 3) gera o `.msi` e o `.zip` portátil;
+   a primeira execução terminou com sucesso.
+
 ## 5. Limites e responsabilidade humana
 
 - O código foi gerado pelo agente e verificado por execução real de testes e ferramentas; ainda assim deve ser
