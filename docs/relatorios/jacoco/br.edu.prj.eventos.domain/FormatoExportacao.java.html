@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FormatoExportacao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.domain</a> &gt; <span class="el_source">FormatoExportacao.java</span></div><h1>FormatoExportacao.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.domain;
+
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Optional;
+
+/** Formatos de arquivo de exportação/importação. */
+<span class="fc" id="L8">public enum FormatoExportacao {</span>
+<span class="fc" id="L9">    JSON(&quot;json&quot;, &quot;Arquivo texto JSON (*.json)&quot;),</span>
+<span class="fc" id="L10">    BINARIO(&quot;gevt&quot;, &quot;Arquivo binário do Gerenciador de Eventos (*.gevt)&quot;);</span>
+
+    private final String extensao;
+    private final String descricao;
+
+<span class="fc" id="L15">    FormatoExportacao(String extensao, String descricao) {</span>
+<span class="fc" id="L16">        this.extensao = extensao;</span>
+<span class="fc" id="L17">        this.descricao = descricao;</span>
+<span class="fc" id="L18">    }</span>
+
+    public String extensao() {
+<span class="fc" id="L21">        return extensao;</span>
+    }
+
+    public String descricao() {
+<span class="nc" id="L25">        return descricao;</span>
+    }
+
+    public static Optional&lt;FormatoExportacao&gt; porArquivo(Path arquivo) {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        Path nomeArquivo = arquivo == null ? null : arquivo.getFileName();</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        if (nomeArquivo == null) {</span>
+<span class="nc" id="L31">            return Optional.empty();</span>
+        }
+<span class="fc" id="L33">        String nome = nomeArquivo.toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        for (FormatoExportacao f : values()) {</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">            if (nome.endsWith(&quot;.&quot; + f.extensao)) {</span>
+<span class="fc" id="L36">                return Optional.of(f);</span>
+            }
+        }
+<span class="fc" id="L39">        return Optional.empty();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

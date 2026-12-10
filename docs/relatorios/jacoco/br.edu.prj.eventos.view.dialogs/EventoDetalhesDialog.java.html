@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventoDetalhesDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">EventoDetalhesDialog.java</span></div><h1>EventoDetalhesDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.config.AppContext;
+import br.edu.prj.eventos.controller.Datas;
+import br.edu.prj.eventos.controller.Resultado;
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.GaleriaMidiasPanel;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+
+/**
+ * Tela &quot;Detalhes do evento&quot;: dados completos, imagens e reprodução de vídeos. Os dados são
+ * obtidos pelo controller, que valida a autorização (autor ou visualizador autorizado).
+ */
+public final class EventoDetalhesDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    public EventoDetalhesDialog(Component pai, AppContext ctx, long eventoId) {
+<span class="fc" id="L27">        super(pai, &quot;Detalhes do evento&quot;, &quot;detalhes&quot;);</span>
+<span class="fc" id="L28">        Resultado&lt;Evento&gt; r = ctx.eventos().detalhar(eventoId);</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        if (r.falhou()) {</span>
+<span class="nc" id="L30">            Dialogos.erro(pai, r.mensagem().orElse(&quot;Evento indisponível.&quot;));</span>
+<span class="nc" id="L31">            add(new JLabel(&quot;Evento indisponível.&quot;));</span>
+<span class="nc" id="L32">            finalizarLayout();</span>
+<span class="nc" id="L33">            return;</span>
+        }
+<span class="fc" id="L35">        Evento e = r.valor();</span>
+<span class="fc" id="L36">        Formulario dados = new Formulario()</span>
+<span class="fc" id="L37">                .campo(&quot;Nome:&quot;, negrito(e.nome()))</span>
+<span class="fc" id="L38">                .campo(&quot;Data:&quot;, new JLabel(Datas.formatar(e.data())))</span>
+<span class="fc" id="L39">                .campo(&quot;Local:&quot;, new JLabel(e.local()))</span>
+<span class="fc" id="L40">                .campo(&quot;Autor:&quot;, new JLabel(e.autorNome()));</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        JTextArea descricao = new JTextArea(e.descricao() == null ? &quot;(sem descrição)&quot; : e.descricao(), 3, 50);</span>
+<span class="fc" id="L42">        descricao.setName(&quot;detalhes.descricao&quot;);</span>
+<span class="fc" id="L43">        descricao.setEditable(false);</span>
+<span class="fc" id="L44">        descricao.setLineWrap(true);</span>
+<span class="fc" id="L45">        descricao.setWrapStyleWord(true);</span>
+<span class="fc" id="L46">        dados.campo(&quot;Descrição:&quot;, new JScrollPane(descricao));</span>
+
+<span class="fc" id="L48">        JPanel topo = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L49">        topo.add(dados, BorderLayout.CENTER);</span>
+<span class="fc" id="L50">        GaleriaMidiasPanel galeria = new GaleriaMidiasPanel(ctx.midias(), e.id(), false);</span>
+<span class="fc" id="L51">        galeria.setBorder(BorderFactory.createEmptyBorder(0, 12, 12, 12));</span>
+<span class="fc" id="L52">        add(topo, BorderLayout.NORTH);</span>
+<span class="fc" id="L53">        add(galeria, BorderLayout.CENTER);</span>
+<span class="fc" id="L54">        finalizarLayout();</span>
+<span class="fc" id="L55">    }</span>
+
+    private static JLabel negrito(String texto) {
+<span class="fc" id="L58">        JLabel l = new JLabel(texto);</span>
+<span class="fc" id="L59">        l.setName(&quot;detalhes.nome&quot;);</span>
+<span class="fc" id="L60">        l.setFont(br.edu.prj.eventos.view.Tema.titulo(14f));</span>
+<span class="fc" id="L61">        return l;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

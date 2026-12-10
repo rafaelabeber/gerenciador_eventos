@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodecBinario.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.io</a> &gt; <span class="el_source">CodecBinario.java</span></div><h1>CodecBinario.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.io;
+
+import br.edu.prj.eventos.domain.FormatoExportacao;
+import br.edu.prj.eventos.service.exception.ImportacaoException;
+import br.edu.prj.eventos.service.io.PacoteExportacao.EventoExportado;
+import br.edu.prj.eventos.service.io.PacoteExportacao.MidiaExportada;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Formato binário próprio (.gevt), big-endian:
+ * &lt;pre&gt;
+ * magic &quot;GEVT&quot; | versão (int) | exportadoEm (str) | autorLogin (str) | qtdEventos (int)
+ *   evento: idOrigem (long) | nome | data | local | descricao? | qtdMidias (int)
+ *     mídia: idOrigem (long) | tipo | nomeArquivo | mimeType | tamanho (int) | bytes
+ *   qtdCompartilhamentos (int) | logins (str)...
+ * str = tamanho (int, -1 para nulo) + bytes UTF-8
+ * &lt;/pre&gt;
+ * Todos os tamanhos lidos são limitados, evitando alocações gigantes com arquivos corrompidos.
+ */
+<span class="fc" id="L31">public final class CodecBinario implements CodecExportacao {</span>
+
+<span class="fc" id="L33">    static final byte[] MAGIC = {'G', 'E', 'V', 'T'};</span>
+    private static final int MAX_STRING = 64 * 1024;
+    private static final int MAX_ITENS = 100_000;
+    private static final int MAX_MIDIA = 64 * 1024 * 1024;
+
+    @Override
+    public FormatoExportacao formato() {
+<span class="fc" id="L40">        return FormatoExportacao.BINARIO;</span>
+    }
+
+    @Override
+    public void escrever(PacoteExportacao p, OutputStream saida) throws IOException {
+<span class="fc" id="L45">        DataOutputStream out = new DataOutputStream(new BufferedOutputStream(saida));</span>
+<span class="fc" id="L46">        out.write(MAGIC);</span>
+<span class="fc" id="L47">        out.writeInt(p.versao());</span>
+<span class="fc" id="L48">        escreverTexto(out, p.exportadoEm());</span>
+<span class="fc" id="L49">        escreverTexto(out, p.autorLogin());</span>
+<span class="fc" id="L50">        out.writeInt(p.eventos().size());</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (EventoExportado e : p.eventos()) {</span>
+<span class="fc" id="L52">            out.writeLong(e.idOrigem());</span>
+<span class="fc" id="L53">            escreverTexto(out, e.nome());</span>
+<span class="fc" id="L54">            escreverTexto(out, e.data());</span>
+<span class="fc" id="L55">            escreverTexto(out, e.local());</span>
+<span class="fc" id="L56">            escreverTexto(out, e.descricao());</span>
+<span class="fc" id="L57">            out.writeInt(e.midias().size());</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">            for (MidiaExportada m : e.midias()) {</span>
+<span class="fc" id="L59">                out.writeLong(m.idOrigem());</span>
+<span class="fc" id="L60">                escreverTexto(out, m.tipo());</span>
+<span class="fc" id="L61">                escreverTexto(out, m.nomeArquivo());</span>
+<span class="fc" id="L62">                escreverTexto(out, m.mimeType());</span>
+<span class="fc" id="L63">                out.writeInt(m.conteudo().length);</span>
+<span class="fc" id="L64">                out.write(m.conteudo());</span>
+<span class="fc" id="L65">            }</span>
+<span class="fc" id="L66">            out.writeInt(e.compartilhadoCom().size());</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            for (String login : e.compartilhadoCom()) {</span>
+<span class="fc" id="L68">                escreverTexto(out, login);</span>
+<span class="fc" id="L69">            }</span>
+<span class="fc" id="L70">        }</span>
+<span class="fc" id="L71">        out.flush();</span>
+<span class="fc" id="L72">    }</span>
+
+    @Override
+    public PacoteExportacao ler(InputStream entrada) throws IOException {
+<span class="fc" id="L76">        DataInputStream in = new DataInputStream(new BufferedInputStream(entrada));</span>
+        try {
+<span class="fc" id="L78">            byte[] magic = new byte[MAGIC.length];</span>
+<span class="fc" id="L79">            in.readFully(magic);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (!java.util.Arrays.equals(magic, MAGIC)) {</span>
+<span class="fc" id="L81">                throw new ImportacaoException(&quot;O arquivo não é uma exportação binária do Gerenciador de Eventos.&quot;);</span>
+            }
+<span class="fc" id="L83">            int versao = in.readInt();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">            if (versao != PacoteExportacao.VERSAO_ATUAL) {</span>
+<span class="fc" id="L85">                throw new ImportacaoException(&quot;Versão de arquivo não suportada: &quot; + versao + &quot;.&quot;);</span>
+            }
+<span class="fc" id="L87">            String exportadoEm = lerTexto(in);</span>
+<span class="fc" id="L88">            String autor = lerTexto(in);</span>
+<span class="fc" id="L89">            int qtdEventos = lerQuantidade(in);</span>
+<span class="fc" id="L90">            List&lt;EventoExportado&gt; eventos = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (int i = 0; i &lt; qtdEventos; i++) {</span>
+<span class="fc" id="L92">                long id = in.readLong();</span>
+<span class="fc" id="L93">                String nome = lerTexto(in);</span>
+<span class="fc" id="L94">                String data = lerTexto(in);</span>
+<span class="fc" id="L95">                String local = lerTexto(in);</span>
+<span class="fc" id="L96">                String descricao = lerTexto(in);</span>
+<span class="fc" id="L97">                int qtdMidias = lerQuantidade(in);</span>
+<span class="fc" id="L98">                List&lt;MidiaExportada&gt; midias = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                for (int j = 0; j &lt; qtdMidias; j++) {</span>
+<span class="fc" id="L100">                    long idMidia = in.readLong();</span>
+<span class="fc" id="L101">                    String tipo = lerTexto(in);</span>
+<span class="fc" id="L102">                    String arquivo = lerTexto(in);</span>
+<span class="fc" id="L103">                    String mime = lerTexto(in);</span>
+<span class="fc" id="L104">                    int tamanho = in.readInt();</span>
+<span class="pc bpc" id="L105" title="2 of 4 branches missed.">                    if (tamanho &lt; 0 || tamanho &gt; MAX_MIDIA) {</span>
+<span class="nc" id="L106">                        throw new ImportacaoException(&quot;Tamanho de mídia inválido no arquivo: &quot; + tamanho + &quot;.&quot;);</span>
+                    }
+<span class="fc" id="L108">                    byte[] conteudo = new byte[tamanho];</span>
+<span class="fc" id="L109">                    in.readFully(conteudo);</span>
+<span class="fc" id="L110">                    midias.add(new MidiaExportada(idMidia, tipo, arquivo, mime, conteudo));</span>
+                }
+<span class="fc" id="L112">                int qtdComp = lerQuantidade(in);</span>
+<span class="fc" id="L113">                List&lt;String&gt; logins = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">                for (int k = 0; k &lt; qtdComp; k++) {</span>
+<span class="fc" id="L115">                    logins.add(lerTexto(in));</span>
+                }
+<span class="fc" id="L117">                eventos.add(new EventoExportado(id, nome, data, local, descricao, midias, logins));</span>
+            }
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (in.read() != -1) {</span>
+<span class="fc" id="L120">                throw new ImportacaoException(&quot;O arquivo contém dados extras após o fim esperado.&quot;);</span>
+            }
+<span class="fc" id="L122">            return new PacoteExportacao(versao, exportadoEm, autor, eventos);</span>
+<span class="fc" id="L123">        } catch (EOFException e) {</span>
+<span class="fc" id="L124">            throw new ImportacaoException(&quot;O arquivo binário está truncado ou corrompido.&quot;, e);</span>
+        }
+    }
+
+    private static void escreverTexto(DataOutputStream out, String s) throws IOException {
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (s == null) {</span>
+<span class="fc" id="L130">            out.writeInt(-1);</span>
+<span class="fc" id="L131">            return;</span>
+        }
+<span class="fc" id="L133">        byte[] b = s.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L134">        out.writeInt(b.length);</span>
+<span class="fc" id="L135">        out.write(b);</span>
+<span class="fc" id="L136">    }</span>
+
+    private static String lerTexto(DataInputStream in) throws IOException {
+<span class="fc" id="L139">        int tamanho = in.readInt();</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (tamanho == -1) {</span>
+<span class="fc" id="L141">            return null;</span>
+        }
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">        if (tamanho &lt; 0 || tamanho &gt; MAX_STRING) {</span>
+<span class="fc" id="L144">            throw new ImportacaoException(&quot;Campo de texto com tamanho inválido no arquivo: &quot; + tamanho + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L146">        byte[] b = new byte[tamanho];</span>
+<span class="fc" id="L147">        in.readFully(b);</span>
+<span class="fc" id="L148">        return new String(b, StandardCharsets.UTF_8);</span>
+    }
+
+    private static int lerQuantidade(DataInputStream in) throws IOException {
+<span class="fc" id="L152">        int n = in.readInt();</span>
+<span class="pc bpc" id="L153" title="1 of 4 branches missed.">        if (n &lt; 0 || n &gt; MAX_ITENS) {</span>
+<span class="fc" id="L154">            throw new ImportacaoException(&quot;Quantidade de registros inválida no arquivo: &quot; + n + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L156">        return n;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

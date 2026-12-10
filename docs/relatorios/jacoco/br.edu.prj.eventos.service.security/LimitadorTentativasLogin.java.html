@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LimitadorTentativasLogin.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.security</a> &gt; <span class="el_source">LimitadorTentativasLogin.java</span></div><h1>LimitadorTentativasLogin.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.security;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Mitiga força bruta: após {@code maxFalhas} tentativas erradas para um login, bloqueia novas
+ * tentativas por {@code bloqueio}. Estado mantido em memória (instalação local).
+ */
+public final class LimitadorTentativasLogin {
+
+    private final int maxFalhas;
+    private final Duration bloqueio;
+    private final Clock relogio;
+<span class="fc" id="L19">    private final Map&lt;String, Registro&gt; registros = new ConcurrentHashMap&lt;&gt;();</span>
+
+    public LimitadorTentativasLogin() {
+<span class="fc" id="L22">        this(5, Duration.ofSeconds(30), Clock.systemUTC());</span>
+<span class="fc" id="L23">    }</span>
+
+<span class="fc" id="L25">    public LimitadorTentativasLogin(int maxFalhas, Duration bloqueio, Clock relogio) {</span>
+<span class="fc" id="L26">        this.maxFalhas = maxFalhas;</span>
+<span class="fc" id="L27">        this.bloqueio = bloqueio;</span>
+<span class="fc" id="L28">        this.relogio = relogio;</span>
+<span class="fc" id="L29">    }</span>
+
+    /** Segundos restantes de bloqueio para o login (0 se liberado). */
+    public long segundosBloqueado(String login) {
+<span class="fc" id="L33">        Registro r = registros.get(chave(login));</span>
+<span class="fc bfc" id="L34" title="All 4 branches covered.">        if (r == null || r.bloqueadoAte == null) {</span>
+<span class="fc" id="L35">            return 0;</span>
+        }
+<span class="fc" id="L37">        long restante = Duration.between(relogio.instant(), r.bloqueadoAte).toSeconds();</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (restante &lt;= 0) {</span>
+<span class="fc" id="L39">            registros.remove(chave(login));</span>
+<span class="fc" id="L40">            return 0;</span>
+        }
+<span class="fc" id="L42">        return restante + 1;</span>
+    }
+
+    public void registrarFalha(String login) {
+<span class="fc" id="L46">        registros.compute(chave(login), (k, r) -&gt; {</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            Registro novo = r == null ? new Registro() : r;</span>
+<span class="fc" id="L48">            novo.falhas++;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (novo.falhas &gt;= maxFalhas) {</span>
+<span class="fc" id="L50">                novo.bloqueadoAte = relogio.instant().plus(bloqueio);</span>
+<span class="fc" id="L51">                novo.falhas = 0;</span>
+            }
+<span class="fc" id="L53">            return novo;</span>
+        });
+<span class="fc" id="L55">    }</span>
+
+    public void registrarSucesso(String login) {
+<span class="fc" id="L58">        registros.remove(chave(login));</span>
+<span class="fc" id="L59">    }</span>
+
+    private static String chave(String login) {
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        return login == null ? &quot;&quot; : login.trim().toLowerCase(Locale.ROOT);</span>
+    }
+
+    private static final class Registro {
+        private int falhas;
+        private Instant bloqueadoAte;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

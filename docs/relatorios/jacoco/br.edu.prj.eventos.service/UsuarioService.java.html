@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service</a> &gt; <span class="el_source">UsuarioService.java</span></div><h1>UsuarioService.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service;
+
+import br.edu.prj.eventos.domain.FiltroUsuario;
+import br.edu.prj.eventos.domain.Perfil;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.repository.CompartilhamentoRepository;
+import br.edu.prj.eventos.repository.EventoRepository;
+import br.edu.prj.eventos.repository.TransactionManager;
+import br.edu.prj.eventos.repository.UsuarioRepository;
+import br.edu.prj.eventos.service.exception.ConflitoException;
+import br.edu.prj.eventos.service.exception.NaoEncontradoException;
+import br.edu.prj.eventos.service.exception.ValidacaoException;
+import br.edu.prj.eventos.service.security.PasswordHasher;
+import br.edu.prj.eventos.service.security.Sessao;
+
+import java.util.List;
+import java.util.Objects;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Gerenciamento de contas — exclusivo do perfil Administrador (verificado em todas as operações).
+ * O administrador não obtém acesso ao conteúdo dos eventos por meio deste serviço.
+ */
+public final class UsuarioService {
+
+<span class="fc" id="L28">    private static final Logger LOG = LoggerFactory.getLogger(UsuarioService.class);</span>
+
+    private final UsuarioRepository usuarios;
+    private final EventoRepository eventos;
+    private final CompartilhamentoRepository compartilhamentos;
+    private final PasswordHasher hasher;
+    private final Sessao sessao;
+    private final TransactionManager tx;
+
+    public UsuarioService(UsuarioRepository usuarios, EventoRepository eventos,
+                          CompartilhamentoRepository compartilhamentos, PasswordHasher hasher,
+<span class="fc" id="L39">                          Sessao sessao, TransactionManager tx) {</span>
+<span class="fc" id="L40">        this.usuarios = usuarios;</span>
+<span class="fc" id="L41">        this.eventos = eventos;</span>
+<span class="fc" id="L42">        this.compartilhamentos = compartilhamentos;</span>
+<span class="fc" id="L43">        this.hasher = hasher;</span>
+<span class="fc" id="L44">        this.sessao = sessao;</span>
+<span class="fc" id="L45">        this.tx = tx;</span>
+<span class="fc" id="L46">    }</span>
+
+    public List&lt;Usuario&gt; listar(FiltroUsuario filtro) {
+<span class="fc" id="L49">        sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L50">        return usuarios.listar(filtro);</span>
+    }
+
+    public Usuario buscar(long id) {
+<span class="fc" id="L54">        sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L55">        return obter(id);</span>
+    }
+
+    public Usuario criar(String nome, String login, char[] senha, Perfil perfil) {
+<span class="fc" id="L59">        sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L60">        String n = Validador.obrigatorio(nome, &quot;Nome&quot;, Validador.MAX_NOME);</span>
+<span class="fc" id="L61">        String l = Validador.login(login);</span>
+<span class="fc" id="L62">        exigirPerfilInformado(perfil);</span>
+<span class="fc" id="L63">        Validador.senha(senha);</span>
+<span class="fc" id="L64">        return tx.emTransacao(() -&gt; {</span>
+<span class="fc" id="L65">            garantirLoginDisponivel(l, null);</span>
+<span class="fc" id="L66">            Usuario criado = usuarios.salvar(Usuario.novo(n, l, hasher.gerarHash(senha), perfil));</span>
+<span class="fc" id="L67">            LOG.info(&quot;Usuário criado: {}&quot;, criado);</span>
+<span class="fc" id="L68">            return criado;</span>
+        });
+    }
+
+    public Usuario atualizar(long id, String nome, String login, Perfil perfil) {
+<span class="fc" id="L73">        Usuario admin = sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L74">        String n = Validador.obrigatorio(nome, &quot;Nome&quot;, Validador.MAX_NOME);</span>
+<span class="fc" id="L75">        String l = Validador.login(login);</span>
+<span class="fc" id="L76">        exigirPerfilInformado(perfil);</span>
+<span class="fc" id="L77">        return tx.emTransacao(() -&gt; {</span>
+<span class="fc" id="L78">            Usuario atual = obter(id);</span>
+<span class="fc" id="L79">            garantirLoginDisponivel(l, id);</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (atual.perfil() != perfil) {</span>
+<span class="fc" id="L81">                validarTrocaDePerfil(admin, atual);</span>
+            }
+<span class="fc" id="L83">            return usuarios.salvar(atual.comDados(n, l, perfil));</span>
+        });
+    }
+
+    public Usuario definirAtivo(long id, boolean ativo) {
+<span class="fc" id="L88">        Usuario admin = sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L89">        return tx.emTransacao(() -&gt; {</span>
+<span class="fc" id="L90">            Usuario atual = obter(id);</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if (!ativo) {</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                if (Objects.equals(admin.id(), id)) {</span>
+<span class="fc" id="L93">                    throw new ValidacaoException(&quot;Você não pode desativar a própria conta.&quot;);</span>
+                }
+<span class="fc" id="L95">                garantirOutroAdministrador(atual);</span>
+            }
+<span class="fc" id="L97">            return usuarios.salvar(atual.comAtivo(ativo));</span>
+        });
+    }
+
+    public void redefinirSenha(long id, char[] novaSenha) {
+<span class="fc" id="L102">        sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L103">        Validador.senha(novaSenha);</span>
+<span class="fc" id="L104">        Usuario atual = obter(id);</span>
+<span class="fc" id="L105">        usuarios.salvar(atual.comSenhaHash(hasher.gerarHash(novaSenha)));</span>
+<span class="fc" id="L106">        LOG.info(&quot;Senha redefinida pelo administrador para {}&quot;, atual);</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * Exclui o usuário. Autores com eventos não podem ser excluídos (preserva a autoria única) —
+     * nesses casos deve-se desativar a conta. Compartilhamentos de visualizadores são removidos em cascata.
+     */
+    public void excluir(long id) {
+<span class="fc" id="L114">        Usuario admin = sessao.exigirPerfil(Perfil.ADMINISTRADOR);</span>
+<span class="fc" id="L115">        tx.emTransacao(() -&gt; {</span>
+<span class="fc" id="L116">            Usuario alvo = obter(id);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (Objects.equals(admin.id(), id)) {</span>
+<span class="fc" id="L118">                throw new ValidacaoException(&quot;Você não pode excluir a própria conta.&quot;);</span>
+            }
+<span class="fc" id="L120">            garantirOutroAdministrador(alvo);</span>
+<span class="fc" id="L121">            long qtdEventos = eventos.contarPorAutor(id);</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">            if (qtdEventos &gt; 0) {</span>
+<span class="fc" id="L123">                throw new ConflitoException(&quot;O usuário é autor de &quot; + qtdEventos</span>
+                        + &quot; evento(s) e não pode ser excluído. Desative a conta em vez disso.&quot;);
+            }
+<span class="fc" id="L126">            usuarios.excluir(id);</span>
+<span class="fc" id="L127">            LOG.info(&quot;Usuário excluído: {}&quot;, alvo);</span>
+<span class="fc" id="L128">        });</span>
+<span class="fc" id="L129">    }</span>
+
+    private void validarTrocaDePerfil(Usuario admin, Usuario alvo) {
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        if (Objects.equals(admin.id(), alvo.id())) {</span>
+<span class="fc" id="L133">            throw new ValidacaoException(&quot;Você não pode alterar o próprio perfil.&quot;);</span>
+        }
+<span class="fc" id="L135">        garantirOutroAdministrador(alvo);</span>
+<span class="pc bpc" id="L136" title="1 of 4 branches missed.">        if (alvo.perfil() == Perfil.AUTOR &amp;&amp; eventos.contarPorAutor(alvo.id()) &gt; 0) {</span>
+<span class="fc" id="L137">            throw new ConflitoException(&quot;O autor possui eventos cadastrados; o perfil não pode ser alterado.&quot;);</span>
+        }
+<span class="pc bpc" id="L139" title="1 of 4 branches missed.">        if (alvo.perfil() == Perfil.VISUALIZADOR &amp;&amp; compartilhamentos.contarPorVisualizador(alvo.id()) &gt; 0) {</span>
+<span class="fc" id="L140">            throw new ConflitoException(</span>
+                    &quot;O visualizador possui eventos compartilhados; revogue-os antes de alterar o perfil.&quot;);
+        }
+<span class="fc" id="L143">    }</span>
+
+    private void garantirOutroAdministrador(Usuario alvo) {
+<span class="pc bpc" id="L146" title="2 of 6 branches missed.">        if (alvo.perfil() == Perfil.ADMINISTRADOR &amp;&amp; alvo.ativo() &amp;&amp; usuarios.contarAdministradoresAtivos() &lt;= 1) {</span>
+<span class="fc" id="L147">            throw new ConflitoException(&quot;É necessário manter ao menos um administrador ativo.&quot;);</span>
+        }
+<span class="fc" id="L149">    }</span>
+
+    private void garantirLoginDisponivel(String login, Long idIgnorado) {
+<span class="fc" id="L152">        usuarios.buscarPorLogin(login)</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">                .filter(u -&gt; !u.id().equals(idIgnorado))</span>
+<span class="fc" id="L154">                .ifPresent(u -&gt; {</span>
+<span class="fc" id="L155">                    throw new ConflitoException(&quot;O login \&quot;&quot; + login + &quot;\&quot; já está em uso.&quot;);</span>
+                });
+<span class="fc" id="L157">    }</span>
+
+    private static void exigirPerfilInformado(Perfil perfil) {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (perfil == null) {</span>
+<span class="fc" id="L161">            throw new ValidacaoException(&quot;O campo \&quot;Perfil\&quot; é obrigatório.&quot;);</span>
+        }
+<span class="fc" id="L163">    }</span>
+
+    private Usuario obter(long id) {
+<span class="fc" id="L166">        return usuarios.buscarPorId(id).orElseThrow(() -&gt; new NaoEncontradoException(&quot;Usuário não encontrado.&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

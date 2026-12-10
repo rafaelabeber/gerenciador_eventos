@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Midia.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.domain</a> &gt; <span class="el_source">Midia.java</span></div><h1>Midia.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.domain;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/**
+ * Metadados de uma mídia associada a um evento. O conteúdo binário e a miniatura são
+ * armazenados como BLOB no SQLite e carregados sob demanda pelo repositório,
+ * para não trafegar bytes desnecessários nas listagens.
+ */
+public record Midia(
+        Long id,
+        Long eventoId,
+        TipoMidia tipo,
+        String nomeArquivo,
+        String mimeType,
+        long tamanhoBytes,
+        LocalDateTime criadoEm) {
+
+<span class="fc" id="L20">    public Midia {</span>
+<span class="fc" id="L21">        Objects.requireNonNull(eventoId, &quot;eventoId&quot;);</span>
+<span class="fc" id="L22">        Objects.requireNonNull(tipo, &quot;tipo&quot;);</span>
+<span class="fc" id="L23">        Objects.requireNonNull(nomeArquivo, &quot;nomeArquivo&quot;);</span>
+<span class="fc" id="L24">        Objects.requireNonNull(mimeType, &quot;mimeType&quot;);</span>
+<span class="fc" id="L25">    }</span>
+
+    public Midia comId(Long novoId) {
+<span class="nc" id="L28">        return new Midia(novoId, eventoId, tipo, nomeArquivo, mimeType, tamanhoBytes, criadoEm);</span>
+    }
+
+    public String extensao() {
+<span class="nc" id="L32">        int ponto = nomeArquivo.lastIndexOf('.');</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        return ponto &lt; 0 ? &quot;&quot; : nomeArquivo.substring(ponto + 1).toLowerCase(java.util.Locale.ROOT);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

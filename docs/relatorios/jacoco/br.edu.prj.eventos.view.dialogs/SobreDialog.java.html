@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SobreDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">SobreDialog.java</span></div><h1>SobreDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.config.AppConfig;
+import br.edu.prj.eventos.view.Icones;
+import br.edu.prj.eventos.view.components.CabecalhoPanel;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.util.Properties;
+import javax.swing.BorderFactory;
+import javax.swing.JEditorPane;
+import javax.swing.JScrollPane;
+
+/** Tela &quot;Sobre&quot;: nome, versão, integrantes, tecnologias e informações do trabalho. */
+public final class SobreDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    public SobreDialog(Component pai, AppConfig config) {
+<span class="fc" id="L20">        super(pai, &quot;Sobre&quot;, &quot;sobre&quot;);</span>
+<span class="fc" id="L21">        Properties p = config.informacoes();</span>
+<span class="fc" id="L22">        String html = &quot;&lt;html&gt;&lt;body style='font-family:sans-serif;padding:8px'&gt;&quot;</span>
+<span class="fc" id="L23">                + &quot;&lt;p&gt;&quot; + esc(p.getProperty(&quot;app.descricao&quot;, &quot;&quot;)) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L24">                + &quot;&lt;p&gt;&lt;b&gt;Versão:&lt;/b&gt; &quot; + esc(config.versao()) + &quot;&lt;br&gt;&quot;</span>
+<span class="fc" id="L25">                + &quot;&lt;b&gt;Disciplina:&lt;/b&gt; &quot; + esc(p.getProperty(&quot;app.disciplina&quot;, &quot;&quot;)) + &quot;&lt;br&gt;&quot;</span>
+<span class="fc" id="L26">                + &quot;&lt;b&gt;Entrega:&lt;/b&gt; &quot; + esc(p.getProperty(&quot;app.entrega&quot;, &quot;&quot;)) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L27">                + &quot;&lt;p&gt;&lt;b&gt;Integrantes:&lt;/b&gt;&lt;/p&gt;&quot; + lista(p.getProperty(&quot;app.integrantes&quot;, &quot;&quot;))</span>
+<span class="fc" id="L28">                + &quot;&lt;p&gt;&lt;b&gt;Tecnologias:&lt;/b&gt;&lt;/p&gt;&quot; + lista(p.getProperty(&quot;app.tecnologias&quot;, &quot;&quot;))</span>
+<span class="fc" id="L29">                + &quot;&lt;p&gt;&lt;b&gt;Desenvolvimento assistido por IA:&lt;/b&gt; &quot; + esc(p.getProperty(&quot;app.agentes&quot;, &quot;&quot;)) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L30">                + &quot;&lt;p&gt;&lt;b&gt;Dados locais:&lt;/b&gt; &quot; + esc(config.diretorioDados().toString()) + &quot;&lt;/p&gt;&quot;</span>
+                + &quot;&lt;/body&gt;&lt;/html&gt;&quot;;
+<span class="fc" id="L32">        JEditorPane texto = new JEditorPane(&quot;text/html&quot;, html);</span>
+<span class="fc" id="L33">        texto.setName(&quot;sobre.texto&quot;);</span>
+<span class="fc" id="L34">        texto.setEditable(false);</span>
+<span class="fc" id="L35">        texto.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));</span>
+<span class="fc" id="L36">        JScrollPane sp = new JScrollPane(texto);</span>
+<span class="fc" id="L37">        sp.setPreferredSize(new java.awt.Dimension(520, 420));</span>
+<span class="fc" id="L38">        add(new CabecalhoPanel(config.nomeAplicacao(), &quot;Versão &quot; + config.versao(), Icones.logo(56)),</span>
+                BorderLayout.NORTH);
+<span class="fc" id="L40">        add(sp, BorderLayout.CENTER);</span>
+<span class="fc" id="L41">        finalizarLayout();</span>
+<span class="fc" id="L42">    }</span>
+
+    private static String lista(String itens) {
+<span class="fc" id="L45">        StringBuilder sb = new StringBuilder(&quot;&lt;ul&gt;&quot;);</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        for (String i : itens.split(&quot;;&quot;)) {</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">            if (!i.isBlank()) {</span>
+<span class="fc" id="L48">                sb.append(&quot;&lt;li&gt;&quot;).append(esc(i.strip())).append(&quot;&lt;/li&gt;&quot;);</span>
+            }
+        }
+<span class="fc" id="L51">        return sb.append(&quot;&lt;/ul&gt;&quot;).toString();</span>
+    }
+
+    private static String esc(String s) {
+<span class="fc" id="L55">        return s.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;).replace(&quot;\&quot;&quot;, &quot;&amp;quot;&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

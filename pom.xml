@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>br.edu.prj</groupId>
+    <artifactId>gerenciador-eventos</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Gerenciador de Eventos</name>
+    <description>Aplicação desktop (Java Swing + SQLite) para cadastrar, organizar, consultar e compartilhar eventos.</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <app.mainClass>br.edu.prj.eventos.App</app.mainClass>
+        <app.name>GerenciadorEventos</app.name>
+
+        <!-- Dependências -->
+        <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
+        <flatlaf.version>3.8</flatlaf.version>
+        <gson.version>2.15.0</gson.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <logback.version>1.5.21</logback.version>
+
+        <!-- Testes -->
+        <junit.version>6.1.3</junit.version>
+        <mockito.version>5.25.0</mockito.version>
+        <assertj.version>3.27.7</assertj.version>
+        <assertj-swing.version>3.17.1</assertj-swing.version>
+
+        <!-- Plugins -->
+        <compiler-plugin.version>3.15.0</compiler-plugin.version>
+        <resources-plugin.version>3.4.0</resources-plugin.version>
+        <surefire.version>3.6.1</surefire.version>
+        <jar-plugin.version>3.5.0</jar-plugin.version>
+        <shade-plugin.version>3.6.1</shade-plugin.version>
+        <exec-plugin.version>3.6.4</exec-plugin.version>
+        <enforcer-plugin.version>3.6.2</enforcer-plugin.version>
+        <jacoco.version>0.8.14</jacoco.version>
+        <spotbugs-plugin.version>4.9.8.2</spotbugs-plugin.version>
+        <findsecbugs.version>1.14.0</findsecbugs.version>
+        <dependency-check.version>12.1.9</dependency-check.version>
+
+        <!-- Argumentos de JVM preenchidos pelo JaCoCo (valores padrão evitam erro quando o agente é pulado) -->
+        <surefireArgLine/>
+        <failsafeArgLine/>
+        <jpackage.type>app-image</jpackage.type>
+        <jpackage.icon>${project.basedir}/src/main/packaging/icon.png</jpackage.icon>
+        <jpackage.extra1>--java-options</jpackage.extra1>
+        <jpackage.extra2>-Dstdout.encoding=UTF-8</jpackage.extra2>
+        <jpackage.extra3>--verbose</jpackage.extra3>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Fixa a versão transitiva usada pelo logback (convergência de dependências) -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>${sqlite-jdbc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>${flatlaf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf-extras</artifactId>
+            <version>${flatlaf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>${gson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Testes -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-swing</artifactId>
+            <version>${assertj-swing.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${resources-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${jar-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${enforcer-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-ambiente</id>
+                        <goals><goal>enforce</goal></goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion><version>[17,)</version></requireJavaVersion>
+                                <requireMavenVersion><version>[3.8,)</version></requireMavenVersion>
+                                <dependencyConvergence/>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler-plugin.version}</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                    <compilerArgs>
+                        <arg>-Xlint:all,-serial,-processing</arg>
+                    </compilerArgs>
+                    <showWarnings>true</showWarnings>
+                </configuration>
+            </plugin>
+
+            <!-- Cobertura: agentes separados para testes unitários e de integração, depois merge + relatório -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>agente-unitarios</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                        <configuration>
+                            <destFile>${project.build.directory}/jacoco-ut.exec</destFile>
+                            <propertyName>surefireArgLine</propertyName>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>agente-integracao</id>
+                        <goals><goal>prepare-agent-integration</goal></goals>
+                        <configuration>
+                            <destFile>${project.build.directory}/jacoco-it.exec</destFile>
+                            <propertyName>failsafeArgLine</propertyName>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>relatorio-unitarios</id>
+                        <phase>test</phase>
+                        <goals><goal>report</goal></goals>
+                        <configuration>
+                            <dataFile>${project.build.directory}/jacoco-ut.exec</dataFile>
+                            <outputDirectory>${project.reporting.outputDirectory}/jacoco-ut</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>merge</id>
+                        <phase>post-integration-test</phase>
+                        <goals><goal>merge</goal></goals>
+                        <configuration>
+                            <fileSets>
+                                <fileSet>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes><include>jacoco-*.exec</include></includes>
+                                </fileSet>
+                            </fileSets>
+                            <destFile>${project.build.directory}/jacoco-total.exec</destFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>relatorio-total</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                        <configuration>
+                            <dataFile>${project.build.directory}/jacoco-total.exec</dataFile>
+                            <outputDirectory>${project.reporting.outputDirectory}/jacoco</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Testes unitários: *Test -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire.version}</version>
+                <configuration>
+                    <argLine>@{surefireArgLine} -Djava.awt.headless=true -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -XX:+EnableDynamicAgentLoading</argLine>
+                    <includes><include>**/*Test.java</include></includes>
+                </configuration>
+            </plugin>
+
+            <!-- Testes de integração (*IT), caixa-preta (*IT) e ponta a ponta (*E2E) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${surefire.version}</version>
+                <configuration>
+                    <argLine>@{failsafeArgLine} --add-opens java.base/java.util=ALL-UNNAMED -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -XX:+EnableDynamicAgentLoading</argLine>
+                    <includes>
+                        <include>**/*IT.java</include>
+                        <include>**/*E2E.java</include>
+                    </includes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>${app.mainClass}</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- JAR executável com dependências: target/app/gerenciador-eventos.jar -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>${shade-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>shade</goal></goals>
+                        <configuration>
+                            <outputFile>${project.build.directory}/app/${project.artifactId}.jar</outputFile>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/*/module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${app.mainClass}</mainClass>
+                                    <manifestEntries>
+                                        <Multi-Release>true</Multi-Release>
+                                        <Implementation-Title>${project.name}</Implementation-Title>
+                                        <Implementation-Version>${project.version}</Implementation-Version>
+                                    </manifestEntries>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- mvn exec:java  -> executa a aplicação a partir do código compilado -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-plugin.version}</version>
+                <configuration>
+                    <mainClass>${app.mainClass}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes><include>app.properties</include></includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes><exclude>app.properties</exclude></excludes>
+            </resource>
+        </resources>
+    </build>
+
+    <profiles>
+        <!-- Auditoria de segurança: análise estática (SpotBugs + FindSecBugs) e dependências (OWASP). -->
+        <profile>
+            <id>security</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.spotbugs</groupId>
+                        <artifactId>spotbugs-maven-plugin</artifactId>
+                        <version>${spotbugs-plugin.version}</version>
+                        <configuration>
+                            <effort>Max</effort>
+                            <threshold>Medium</threshold>
+                            <xmlOutput>true</xmlOutput>
+                            <failOnError>false</failOnError>
+                            <excludeFilterFile>${project.basedir}/config/spotbugs-exclude.xml</excludeFilterFile>
+                            <plugins>
+                                <plugin>
+                                    <groupId>com.h3xstream.findsecbugs</groupId>
+                                    <artifactId>findsecbugs-plugin</artifactId>
+                                    <version>${findsecbugs.version}</version>
+                                </plugin>
+                            </plugins>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals><goal>check</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Verificação de CVEs em dependências (requer acesso à NVD; recomenda-se -DnvdApiKey=...). -->
+        <profile>
+            <id>dependency-check</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>${dependency-check.version}</version>
+                        <configuration>
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <formats><format>HTML</format><format>JSON</format></formats>
+                            <skipTestScope>true</skipTestScope>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals><goal>check</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!-- Instalador nativo com jpackage (JDK 17+). Tipo: -Djpackage.type=app-image|deb|rpm|msi|exe|dmg|pkg -->
+        <profile>
+            <id>installer</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>jpackage</id>
+                                <phase>package</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>jpackage</executable>
+                                    <arguments>
+                                        <argument>--type</argument><argument>${jpackage.type}</argument>
+                                        <argument>--name</argument><argument>${app.name}</argument>
+                                        <argument>--app-version</argument><argument>${project.version}</argument>
+                                        <argument>--vendor</argument><argument>PRJ - Projeto de Sistemas</argument>
+                                        <argument>--description</argument><argument>${project.description}</argument>
+                                        <argument>--input</argument><argument>${project.build.directory}/app</argument>
+                                        <argument>--main-jar</argument><argument>${project.artifactId}.jar</argument>
+                                        <argument>--main-class</argument><argument>${app.mainClass}</argument>
+                                        <argument>--icon</argument><argument>${jpackage.icon}</argument>
+                                        <argument>--dest</argument><argument>${project.build.directory}/instalador</argument>
+                                        <argument>--java-options</argument><argument>-Dfile.encoding=UTF-8</argument>
+                                        <!-- Opções específicas do tipo de pacote (atalhos/menu); ver perfis instalador-* -->
+                                        <argument>${jpackage.extra1}</argument>
+                                        <argument>${jpackage.extra2}</argument>
+                                        <argument>${jpackage.extra3}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>icone-windows</id>
+            <activation><os><family>windows</family></os></activation>
+            <properties><jpackage.icon>${project.basedir}/src/main/packaging/icon.ico</jpackage.icon></properties>
+        </profile>
+        <profile>
+            <id>icone-mac</id>
+            <activation><os><family>mac</family></os></activation>
+            <properties><jpackage.icon>${project.basedir}/src/main/packaging/icon.icns</jpackage.icon></properties>
+        </profile>
+        <profile>
+            <id>instalador-deb</id>
+            <activation><property><name>jpackage.type</name><value>deb</value></property></activation>
+            <properties>
+                <jpackage.extra1>--linux-shortcut</jpackage.extra1>
+                <jpackage.extra2>--linux-menu-group</jpackage.extra2>
+                <jpackage.extra3>Office</jpackage.extra3>
+            </properties>
+        </profile>
+        <profile>
+            <id>instalador-rpm</id>
+            <activation><property><name>jpackage.type</name><value>rpm</value></property></activation>
+            <properties>
+                <jpackage.extra1>--linux-shortcut</jpackage.extra1>
+                <jpackage.extra2>--linux-menu-group</jpackage.extra2>
+                <jpackage.extra3>Office</jpackage.extra3>
+            </properties>
+        </profile>
+        <profile>
+            <id>instalador-msi</id>
+            <activation><property><name>jpackage.type</name><value>msi</value></property></activation>
+            <properties>
+                <jpackage.extra1>--win-shortcut</jpackage.extra1>
+                <jpackage.extra2>--win-menu</jpackage.extra2>
+                <jpackage.extra3>--win-dir-chooser</jpackage.extra3>
+            </properties>
+        </profile>
+        <profile>
+            <id>instalador-exe</id>
+            <activation><property><name>jpackage.type</name><value>exe</value></property></activation>
+            <properties>
+                <jpackage.extra1>--win-shortcut</jpackage.extra1>
+                <jpackage.extra2>--win-menu</jpackage.extra2>
+                <jpackage.extra3>--win-dir-chooser</jpackage.extra3>
+            </properties>
+        </profile>
+    </profiles>
+</project>

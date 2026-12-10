@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Sessao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.security</a> &gt; <span class="el_source">Sessao.java</span></div><h1>Sessao.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.security;
+
+import br.edu.prj.eventos.domain.Perfil;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.service.exception.AcessoNegadoException;
+import br.edu.prj.eventos.service.exception.AutenticacaoException;
+
+import java.util.Arrays;
+import java.util.Optional;
+
+/**
+ * Sessão do usuário autenticado na instalação local. Os services consultam a sessão para
+ * aplicar as regras de autorização — a interface gráfica apenas esconde opções.
+ */
+<span class="fc" id="L15">public final class Sessao {</span>
+
+    private volatile Usuario usuario;
+
+    public void iniciar(Usuario autenticado) {
+<span class="fc" id="L20">        this.usuario = autenticado;</span>
+<span class="fc" id="L21">    }</span>
+
+    public void encerrar() {
+<span class="fc" id="L24">        this.usuario = null;</span>
+<span class="fc" id="L25">    }</span>
+
+    public Optional&lt;Usuario&gt; usuarioAtual() {
+<span class="fc" id="L28">        return Optional.ofNullable(usuario);</span>
+    }
+
+    public boolean autenticado() {
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        return usuario != null;</span>
+    }
+
+    /** Retorna o usuário autenticado ou lança {@link AutenticacaoException}. */
+    public Usuario exigirUsuario() {
+<span class="fc" id="L37">        Usuario u = usuario;</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (u == null) {</span>
+<span class="fc" id="L39">            throw new AutenticacaoException(&quot;Sessão expirada ou inexistente. Faça login novamente.&quot;);</span>
+        }
+<span class="fc" id="L41">        return u;</span>
+    }
+
+    /** Exige que o usuário autenticado possua um dos perfis informados. */
+    public Usuario exigirPerfil(Perfil... permitidos) {
+<span class="fc" id="L46">        Usuario u = exigirUsuario();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (Arrays.stream(permitidos).noneMatch(u::temPerfil)) {</span>
+<span class="fc" id="L48">            throw new AcessoNegadoException(&quot;Operação não permitida para o perfil &quot; + u.perfil().getDescricao() + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L50">        return u;</span>
+    }
+
+    /** Atualiza os dados em memória após o próprio usuário alterar sua conta. */
+    public void atualizar(Usuario atualizado) {
+<span class="fc" id="L55">        Usuario u = usuario;</span>
+<span class="pc bpc" id="L56" title="1 of 4 branches missed.">        if (u != null &amp;&amp; u.id().equals(atualizado.id())) {</span>
+<span class="fc" id="L57">            this.usuario = atualizado;</span>
+        }
+<span class="fc" id="L59">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventoFormDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">EventoFormDialog.java</span></div><h1>EventoFormDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.controller.Datas;
+import br.edu.prj.eventos.controller.EventoController;
+import br.edu.prj.eventos.controller.Resultado;
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.Componentes;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.util.Optional;
+import javax.swing.JFormattedTextField;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+/** Tela &quot;Cadastro de evento&quot;: inclusão e edição dos dados do evento. */
+public final class EventoFormDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    private final transient EventoController controller;
+    private final transient Evento existente;
+<span class="fc" id="L27">    private final JTextField nome = Componentes.texto(&quot;eventoForm.nome&quot;, 28, &quot;Ex.: Viagem à praia&quot;);</span>
+<span class="fc" id="L28">    private final JFormattedTextField data = Componentes.data(&quot;eventoForm.data&quot;);</span>
+<span class="fc" id="L29">    private final JTextField local = Componentes.texto(&quot;eventoForm.local&quot;, 28, &quot;Ex.: Florianópolis - SC&quot;);</span>
+<span class="fc" id="L30">    private final JTextArea descricao = new JTextArea(6, 28);</span>
+    private transient Evento salvo;
+
+    public EventoFormDialog(Component pai, EventoController controller, Evento existente) {
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">        super(pai, existente == null ? &quot;Novo evento&quot; : &quot;Editar evento&quot;, &quot;eventoForm&quot;);</span>
+<span class="fc" id="L35">        this.controller = controller;</span>
+<span class="fc" id="L36">        this.existente = existente;</span>
+<span class="fc" id="L37">        descricao.setName(&quot;eventoForm.descricao&quot;);</span>
+<span class="fc" id="L38">        descricao.setLineWrap(true);</span>
+<span class="fc" id="L39">        descricao.setWrapStyleWord(true);</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (existente != null) {</span>
+<span class="nc" id="L41">            nome.setText(existente.nome());</span>
+<span class="nc" id="L42">            data.setText(Datas.formatar(existente.data()));</span>
+<span class="nc" id="L43">            local.setText(existente.local());</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">            descricao.setText(existente.descricao() == null ? &quot;&quot; : existente.descricao());</span>
+        }
+<span class="fc" id="L46">        Formulario f = new Formulario()</span>
+<span class="fc" id="L47">                .campo(&quot;Nome*&quot;, nome)</span>
+<span class="fc" id="L48">                .campo(&quot;Data* (dd/mm/aaaa)&quot;, data)</span>
+<span class="fc" id="L49">                .campo(&quot;Local*&quot;, local)</span>
+<span class="fc" id="L50">                .campo(&quot;Descrição&quot;, new JScrollPane(descricao));</span>
+<span class="fc" id="L51">        JPanel botoes = Componentes.linha(FlowLayout.RIGHT);</span>
+<span class="pc" id="L52">        botoes.add(Componentes.botao(&quot;eventoForm.cancelar&quot;, &quot;Cancelar&quot;, &quot;cancelar&quot;, e -&gt; dispose()));</span>
+<span class="fc" id="L53">        botoes.add(Componentes.botaoPrimario(&quot;eventoForm.salvar&quot;, &quot;Salvar&quot;, &quot;salvar&quot;, e -&gt; salvar()));</span>
+<span class="fc" id="L54">        add(f, BorderLayout.CENTER);</span>
+<span class="fc" id="L55">        add(botoes, BorderLayout.SOUTH);</span>
+<span class="fc" id="L56">        finalizarLayout();</span>
+<span class="fc" id="L57">    }</span>
+
+    /** Exibe o diálogo e retorna o evento salvo (vazio se cancelado). */
+    public Optional&lt;Evento&gt; abrir() {
+<span class="fc" id="L61">        setVisible(true);</span>
+<span class="fc" id="L62">        return Optional.ofNullable(salvo);</span>
+    }
+
+    private void salvar() {
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        Resultado&lt;Evento&gt; r = controller.salvar(existente == null ? null : existente.id(), nome.getText(),</span>
+<span class="fc" id="L67">                data.getText(), local.getText(), descricao.getText());</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (Dialogos.tratar(this, r, false)) {</span>
+<span class="fc" id="L69">            salvo = r.valor();</span>
+<span class="fc" id="L70">            dispose();</span>
+        }
+<span class="fc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

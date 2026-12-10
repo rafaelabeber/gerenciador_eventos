@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>App.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos</a> &gt; <span class="el_source">App.java</span></div><h1>App.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos;
+
+import br.edu.prj.eventos.config.AppConfig;
+import br.edu.prj.eventos.config.AppContext;
+import br.edu.prj.eventos.view.Navegador;
+import br.edu.prj.eventos.view.SplashScreen;
+import br.edu.prj.eventos.view.Tema;
+
+import java.util.concurrent.ExecutionException;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Ponto de entrada. Opções (propriedades de sistema):
+ * &lt;ul&gt;
+ *   &lt;li&gt;{@code -Deventos.dataDir=/caminho} — diretório do banco e logs (padrão {@code ~/.gerenciador-eventos});&lt;/li&gt;
+ *   &lt;li&gt;{@code -Deventos.demo=false} — não carrega dados de demonstração em um banco novo.&lt;/li&gt;
+ * &lt;/ul&gt;
+ */
+public final class App {
+
+    private App() {
+    }
+
+    public static void main(String[] args) {
+<span class="nc" id="L30">        AppConfig config = AppConfig.doAmbiente();</span>
+        // Deve ser definido antes do primeiro uso do SLF4J para o logback gravar no diretório de dados.
+<span class="nc" id="L32">        System.setProperty(&quot;EVENTOS_LOG_DIR&quot;, config.diretorioLogs().toString());</span>
+<span class="nc" id="L33">        Logger log = LoggerFactory.getLogger(App.class);</span>
+<span class="nc" id="L34">        Thread.setDefaultUncaughtExceptionHandler((t, e) -&gt; log.error(&quot;Erro não tratado em {}&quot;, t.getName(), e));</span>
+<span class="nc" id="L35">        log.info(&quot;Iniciando {} {} (dados em {})&quot;, config.nomeAplicacao(), config.versao(), config.diretorioDados());</span>
+
+<span class="nc" id="L37">        SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L38">            Tema.aplicar();</span>
+<span class="nc" id="L39">            SplashScreen splash = new SplashScreen(config.nomeAplicacao(), config.versao());</span>
+<span class="nc" id="L40">            splash.setVisible(true);</span>
+<span class="nc" id="L41">            AppContext ctx = new AppContext(config);</span>
+<span class="nc" id="L42">            new SwingWorker&lt;Void, String&gt;() {</span>
+<span class="nc" id="L43">                private final long inicio = System.currentTimeMillis();</span>
+
+                @Override
+                protected Void doInBackground() throws InterruptedException {
+<span class="nc" id="L47">                    publish(&quot;Preparando banco de dados...&quot;);</span>
+<span class="nc" id="L48">                    ctx.inicializar();</span>
+<span class="nc" id="L49">                    publish(&quot;Carregando interface...&quot;);</span>
+<span class="nc" id="L50">                    long restante = 1500 - (System.currentTimeMillis() - inicio);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">                    if (restante &gt; 0) {</span>
+<span class="nc" id="L52">                        Thread.sleep(restante); // garante que a splash seja visível</span>
+                    }
+<span class="nc" id="L54">                    return null;</span>
+                }
+
+                @Override
+                protected void process(java.util.List&lt;String&gt; etapas) {
+<span class="nc" id="L59">                    splash.setStatus(etapas.get(etapas.size() - 1));</span>
+<span class="nc" id="L60">                }</span>
+
+                @Override
+                protected void done() {
+<span class="nc" id="L64">                    splash.dispose();</span>
+                    try {
+<span class="nc" id="L66">                        get();</span>
+<span class="nc" id="L67">                        new Navegador(ctx).mostrarLogin();</span>
+<span class="nc" id="L68">                    } catch (InterruptedException e) {</span>
+<span class="nc" id="L69">                        Thread.currentThread().interrupt();</span>
+<span class="nc" id="L70">                    } catch (ExecutionException e) {</span>
+<span class="nc" id="L71">                        log.error(&quot;Falha na inicialização&quot;, e.getCause());</span>
+<span class="nc" id="L72">                        JOptionPane.showMessageDialog(null,</span>
+<span class="nc" id="L73">                                &quot;Não foi possível iniciar a aplicação:\n&quot; + e.getCause().getMessage(),</span>
+                                &quot;Erro&quot;, JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L75">                        System.exit(1);</span>
+<span class="nc" id="L76">                    }</span>
+<span class="nc" id="L77">                }</span>
+<span class="nc" id="L78">            }.execute();</span>
+<span class="nc" id="L79">        });</span>
+<span class="nc" id="L80">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Evento.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.domain</a> &gt; <span class="el_source">Evento.java</span></div><h1>Evento.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.domain;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/**
+ * Evento cadastrado por um autor. Relacionamentos:
+ * &lt;ul&gt;
+ *   &lt;li&gt;N:1 com {@link Usuario} (autor) via {@code autorId};&lt;/li&gt;
+ *   &lt;li&gt;1:N com {@link Midia};&lt;/li&gt;
+ *   &lt;li&gt;N:M com {@link Usuario} visualizadores via {@link Compartilhamento}.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * {@code autorNome} é preenchido nas consultas (join) apenas para exibição.
+ */
+public record Evento(
+        Long id,
+        String nome,
+        LocalDate data,
+        String local,
+        String descricao,
+        Long autorId,
+        String autorNome,
+        LocalDateTime criadoEm,
+        LocalDateTime atualizadoEm) {
+
+<span class="fc" id="L27">    public Evento {</span>
+<span class="fc" id="L28">        Objects.requireNonNull(nome, &quot;nome&quot;);</span>
+<span class="fc" id="L29">        Objects.requireNonNull(data, &quot;data&quot;);</span>
+<span class="fc" id="L30">        Objects.requireNonNull(local, &quot;local&quot;);</span>
+<span class="fc" id="L31">        Objects.requireNonNull(autorId, &quot;autorId&quot;);</span>
+<span class="fc" id="L32">    }</span>
+
+    public static Evento novo(EventoDados dados, Long autorId) {
+<span class="fc" id="L35">        return new Evento(null, dados.nome(), dados.data(), dados.local(), dados.descricao(),</span>
+                autorId, null, null, null);
+    }
+
+    public Evento comId(Long novoId) {
+<span class="fc" id="L40">        return new Evento(novoId, nome, data, local, descricao, autorId, autorNome, criadoEm, atualizadoEm);</span>
+    }
+
+    public Evento comDados(EventoDados dados) {
+<span class="fc" id="L44">        return new Evento(id, dados.nome(), dados.data(), dados.local(), dados.descricao(),</span>
+                autorId, autorNome, criadoEm, atualizadoEm);
+    }
+
+    public boolean pertenceA(Long usuarioId) {
+<span class="fc" id="L49">        return autorId.equals(usuarioId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JdbcUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repository.jdbc</a> &gt; <span class="el_source">JdbcUtil.java</span></div><h1>JdbcUtil.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repository.jdbc;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** Utilitários comuns aos repositórios JDBC. Todas as consultas usam parâmetros (sem concatenação de entrada). */
+final class JdbcUtil {
+
+    private JdbcUtil() {
+    }
+
+    static boolean temTexto(String s) {
+<span class="fc bfc" id="L16" title="All 4 branches covered.">        return s != null &amp;&amp; !s.isBlank();</span>
+    }
+
+    /** Monta o padrão para {@code LIKE ? ESCAPE '\'}, escapando curingas digitados pelo usuário. */
+    static String padraoContem(String texto) {
+<span class="fc" id="L21">        String escapado = texto.trim()</span>
+<span class="fc" id="L22">                .replace(&quot;\\&quot;, &quot;\\\\&quot;)</span>
+<span class="fc" id="L23">                .replace(&quot;%&quot;, &quot;\\%&quot;)</span>
+<span class="fc" id="L24">                .replace(&quot;_&quot;, &quot;\\_&quot;);</span>
+<span class="fc" id="L25">        return &quot;%&quot; + escapado + &quot;%&quot;;</span>
+    }
+
+    static void vincular(PreparedStatement ps, List&lt;Object&gt; parametros) throws SQLException {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        for (int i = 0; i &lt; parametros.size(); i++) {</span>
+<span class="fc" id="L30">            ps.setObject(i + 1, parametros.get(i));</span>
+        }
+<span class="fc" id="L32">    }</span>
+
+    static LocalDateTime dataHora(ResultSet rs, String coluna) throws SQLException {
+<span class="fc" id="L35">        String valor = rs.getString(coluna);</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        return valor == null ? null : LocalDateTime.parse(valor.replace(' ', 'T'));</span>
+    }
+
+    static long idGerado(PreparedStatement ps) throws SQLException {
+<span class="fc" id="L40">        try (ResultSet rs = ps.getGeneratedKeys()) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (!rs.next()) {</span>
+<span class="nc" id="L42">                throw new SQLException(&quot;Nenhum id gerado&quot;);</span>
+            }
+<span class="fc" id="L44">            return rs.getLong(1);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

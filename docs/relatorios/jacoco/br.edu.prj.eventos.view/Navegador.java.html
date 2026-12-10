@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Navegador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view</a> &gt; <span class="el_source">Navegador.java</span></div><h1>Navegador.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view;
+
+import br.edu.prj.eventos.config.AppContext;
+import br.edu.prj.eventos.domain.Usuario;
+
+import javax.swing.JFrame;
+
+/** Controla a troca entre a tela de login e a janela principal (alternância de sessões). */
+public final class Navegador {
+
+    private final AppContext ctx;
+    private JFrame atual;
+
+<span class="fc" id="L14">    public Navegador(AppContext ctx) {</span>
+<span class="fc" id="L15">        this.ctx = ctx;</span>
+<span class="fc" id="L16">    }</span>
+
+    public void mostrarLogin() {
+<span class="fc" id="L19">        trocar(new LoginFrame(ctx, this));</span>
+<span class="fc" id="L20">    }</span>
+
+    public void mostrarPrincipal(Usuario usuario) {
+<span class="fc" id="L23">        trocar(new MainFrame(ctx, this, usuario));</span>
+<span class="fc" id="L24">    }</span>
+
+    public void sair() {
+<span class="fc" id="L27">        ctx.autenticacao().sair();</span>
+<span class="fc" id="L28">        mostrarLogin();</span>
+<span class="fc" id="L29">    }</span>
+
+    public JFrame janelaAtual() {
+<span class="nc" id="L32">        return atual;</span>
+    }
+
+    private void trocar(JFrame nova) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (atual != null) {</span>
+<span class="fc" id="L37">            atual.dispose();</span>
+        }
+<span class="fc" id="L39">        atual = nova;</span>
+<span class="fc" id="L40">        nova.setVisible(true);</span>
+<span class="fc" id="L41">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

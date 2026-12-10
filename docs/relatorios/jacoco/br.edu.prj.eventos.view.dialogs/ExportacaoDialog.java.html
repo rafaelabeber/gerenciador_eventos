@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExportacaoDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">ExportacaoDialog.java</span></div><h1>ExportacaoDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.config.AppContext;
+import br.edu.prj.eventos.controller.ExportacaoController;
+import br.edu.prj.eventos.controller.Resultado;
+import br.edu.prj.eventos.domain.FormatoExportacao;
+import br.edu.prj.eventos.domain.RelatorioImportacao;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.Componentes;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.GridLayout;
+import java.io.File;
+import javax.swing.BorderFactory;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+/** Exportação e importação dos eventos do autor em JSON (texto) ou binário (.gevt). */
+public final class ExportacaoDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    private final transient ExportacaoController controller;
+
+    public ExportacaoDialog(Component pai, AppContext ctx) {
+<span class="nc" id="L29">        super(pai, &quot;Exportar / importar eventos&quot;, &quot;exportacao&quot;);</span>
+<span class="nc" id="L30">        this.controller = ctx.exportacao();</span>
+<span class="nc" id="L31">        JPanel p = new JPanel(new GridLayout(0, 1, 8, 8));</span>
+<span class="nc" id="L32">        p.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));</span>
+<span class="nc" id="L33">        p.add(new JLabel(&quot;&lt;html&gt;Exporta todos os seus eventos, com mídias e compartilhamentos.&lt;br&gt;&quot;</span>
+                + &quot;A importação recria os eventos na sua conta (eventos já existentes são ignorados).&lt;/html&gt;&quot;));
+<span class="nc" id="L35">        p.add(Componentes.botao(&quot;exportacao.json&quot;, &quot;Exportar para JSON (texto)...&quot;, &quot;exportar&quot;,</span>
+<span class="nc" id="L36">                e -&gt; exportar(FormatoExportacao.JSON)));</span>
+<span class="nc" id="L37">        p.add(Componentes.botao(&quot;exportacao.binario&quot;, &quot;Exportar para binário (.gevt)...&quot;, &quot;exportar&quot;,</span>
+<span class="nc" id="L38">                e -&gt; exportar(FormatoExportacao.BINARIO)));</span>
+<span class="nc" id="L39">        p.add(Componentes.botaoPrimario(&quot;exportacao.importar&quot;, &quot;Importar arquivo (.json ou .gevt)...&quot;, &quot;importar&quot;,</span>
+<span class="nc" id="L40">                e -&gt; importar()));</span>
+<span class="nc" id="L41">        add(p, BorderLayout.CENTER);</span>
+<span class="nc" id="L42">        finalizarLayout();</span>
+<span class="nc" id="L43">    }</span>
+
+    private void exportar(FormatoExportacao formato) {
+<span class="nc" id="L46">        JFileChooser fc = new JFileChooser();</span>
+<span class="nc" id="L47">        fc.setDialogTitle(&quot;Exportar eventos&quot;);</span>
+<span class="nc" id="L48">        fc.setFileFilter(new FileNameExtensionFilter(formato.descricao(), formato.extensao()));</span>
+<span class="nc" id="L49">        fc.setSelectedFile(new File(&quot;meus-eventos.&quot; + formato.extensao()));</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {</span>
+<span class="nc" id="L51">            File destino = fc.getSelectedFile();</span>
+<span class="nc bnc" id="L52" title="All 4 branches missed.">            if (destino.exists() &amp;&amp; !Dialogos.confirmar(this, &quot;O arquivo já existe. Deseja sobrescrevê-lo?&quot;)) {</span>
+<span class="nc" id="L53">                return;</span>
+            }
+<span class="nc" id="L55">            Resultado&lt;Integer&gt; r = controller.exportar(destino.toPath(), formato);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">            if (Dialogos.tratar(this, r, false)) {</span>
+<span class="nc" id="L57">                Dialogos.info(this, r.valor() + &quot; evento(s) exportado(s).\n&quot; + r.mensagem().orElse(&quot;&quot;));</span>
+            }
+        }
+<span class="nc" id="L60">    }</span>
+
+    private void importar() {
+<span class="nc" id="L63">        JFileChooser fc = new JFileChooser();</span>
+<span class="nc" id="L64">        fc.setDialogTitle(&quot;Importar eventos&quot;);</span>
+<span class="nc" id="L65">        fc.setFileFilter(new FileNameExtensionFilter(&quot;Exportações (*.json, *.gevt)&quot;, &quot;json&quot;, &quot;gevt&quot;));</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {</span>
+<span class="nc" id="L67">            Resultado&lt;RelatorioImportacao&gt; r = controller.importar(fc.getSelectedFile().toPath());</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">            if (Dialogos.tratar(this, r, false)) {</span>
+<span class="nc" id="L69">                Dialogos.info(this, r.valor().resumo());</span>
+            }
+        }
+<span class="nc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

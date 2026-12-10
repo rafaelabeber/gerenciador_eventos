@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MidiaService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service</a> &gt; <span class="el_source">MidiaService.java</span></div><h1>MidiaService.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service;
+
+import br.edu.prj.eventos.domain.ArquivoMidia;
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.domain.Midia;
+import br.edu.prj.eventos.repository.MidiaRepository;
+import br.edu.prj.eventos.service.exception.NaoEncontradoException;
+import br.edu.prj.eventos.service.exception.ValidacaoException;
+import br.edu.prj.eventos.service.midia.FormatoMidia;
+import br.edu.prj.eventos.service.midia.MidiaProcessada;
+import br.edu.prj.eventos.service.midia.ProcessadorMidia;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Inclusão, consulta e remoção de imagens e vídeos. O conteúdo é gravado como BLOB no SQLite;
+ * assim as mídias continuam acessíveis mesmo que o arquivo original seja movido ou apagado.
+ * Toda leitura passa por {@link ControleAcesso#exigirLeitura(long)}.
+ */
+public final class MidiaService {
+
+<span class="fc" id="L31">    private static final Logger LOG = LoggerFactory.getLogger(MidiaService.class);</span>
+
+    private final MidiaRepository midias;
+    private final ControleAcesso acesso;
+    private final ProcessadorMidia processador;
+    private final Path diretorioTemporario;
+
+    public MidiaService(MidiaRepository midias, ControleAcesso acesso, ProcessadorMidia processador,
+<span class="fc" id="L39">                        Path diretorioTemporario) {</span>
+<span class="fc" id="L40">        this.midias = midias;</span>
+<span class="fc" id="L41">        this.acesso = acesso;</span>
+<span class="fc" id="L42">        this.processador = processador;</span>
+<span class="fc" id="L43">        this.diretorioTemporario = diretorioTemporario;</span>
+<span class="fc" id="L44">    }</span>
+
+    public List&lt;Midia&gt; listar(long eventoId) {
+<span class="fc" id="L47">        acesso.exigirLeitura(eventoId);</span>
+<span class="fc" id="L48">        return midias.listarPorEvento(eventoId);</span>
+    }
+
+    /** Lê o arquivo do computador e o associa ao evento (somente o autor). */
+    public Midia adicionar(long eventoId, Path arquivo) {
+<span class="fc" id="L53">        acesso.exigirAutoria(eventoId);</span>
+<span class="pc bpc" id="L54" title="3 of 6 branches missed.">        if (arquivo == null || !Files.isRegularFile(arquivo) || !Files.isReadable(arquivo)) {</span>
+<span class="nc" id="L55">            throw new ValidacaoException(&quot;Arquivo inexistente ou sem permissão de leitura.&quot;);</span>
+        }
+        try {
+<span class="fc" id="L58">            long tamanho = Files.size(arquivo);</span>
+<span class="fc" id="L59">            long limite = FormatoMidia.LIMITE_VIDEO_BYTES;</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">            if (tamanho &gt; limite) {</span>
+<span class="nc" id="L61">                throw new ValidacaoException(&quot;O arquivo excede o tamanho máximo permitido (&quot;</span>
+                        + limite / (1024 * 1024) + &quot; MB).&quot;);
+            }
+<span class="fc" id="L64">            Path nome = arquivo.getFileName();</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">            if (nome == null) {</span>
+<span class="nc" id="L66">                throw new ValidacaoException(&quot;Selecione um arquivo válido.&quot;);</span>
+            }
+<span class="fc" id="L68">            return adicionar(eventoId, new ArquivoMidia(nome.toString(), Files.readAllBytes(arquivo)));</span>
+<span class="nc" id="L69">        } catch (IOException e) {</span>
+<span class="nc" id="L70">            throw new ValidacaoException(&quot;Não foi possível ler o arquivo selecionado.&quot;, e);</span>
+        }
+    }
+
+    public Midia adicionar(long eventoId, ArquivoMidia arquivo) {
+<span class="fc" id="L75">        Evento evento = acesso.exigirAutoria(eventoId);</span>
+<span class="fc" id="L76">        MidiaProcessada p = processador.processar(arquivo);</span>
+<span class="fc" id="L77">        Midia midia = new Midia(null, evento.id(), p.formato().tipo(), p.nomeArquivo(),</span>
+<span class="fc" id="L78">                p.formato().mimeType(), p.conteudo().length, null);</span>
+<span class="fc" id="L79">        Midia salva = midias.inserir(midia, p.conteudo(), p.miniatura());</span>
+<span class="fc" id="L80">        LOG.info(&quot;Mídia {} ({}) adicionada ao evento {}&quot;, salva.id(), salva.tipo(), eventoId);</span>
+<span class="fc" id="L81">        return salva;</span>
+    }
+
+    public byte[] obterConteudo(long midiaId) {
+<span class="fc" id="L85">        Midia m = obterAutorizada(midiaId);</span>
+<span class="pc" id="L86">        return midias.buscarConteudo(m.id()).orElseThrow(() -&gt; new NaoEncontradoException(&quot;Mídia não encontrada.&quot;));</span>
+    }
+
+    public Optional&lt;byte[]&gt; obterMiniatura(long midiaId) {
+<span class="fc" id="L90">        Midia m = obterAutorizada(midiaId);</span>
+<span class="fc" id="L91">        return midias.buscarMiniatura(m.id());</span>
+    }
+
+    /**
+     * Grava o conteúdo em arquivo temporário dentro do diretório administrado pela aplicação,
+     * para reprodução pelo player do sistema operacional. O nome do arquivo é gerado pela aplicação
+     * (não usa o nome original), evitando travessia de diretórios.
+     */
+    public Path prepararArquivoTemporario(long midiaId) {
+<span class="fc" id="L100">        Midia m = obterAutorizada(midiaId);</span>
+<span class="fc" id="L101">        byte[] conteudo = midias.buscarConteudo(m.id())</span>
+<span class="pc" id="L102">                .orElseThrow(() -&gt; new NaoEncontradoException(&quot;Mídia não encontrada.&quot;));</span>
+<span class="fc" id="L103">        String ext = FormatoMidia.porMimeType(m.mimeType()).map(FormatoMidia::extensaoPadrao).orElse(&quot;bin&quot;);</span>
+        try {
+<span class="fc" id="L105">            Files.createDirectories(diretorioTemporario);</span>
+<span class="fc" id="L106">            Path temp = Files.createTempFile(diretorioTemporario, &quot;midia-&quot; + m.id() + &quot;-&quot;, &quot;.&quot; + ext);</span>
+<span class="fc" id="L107">            Files.write(temp, conteudo);</span>
+<span class="fc" id="L108">            temp.toFile().deleteOnExit();</span>
+<span class="fc" id="L109">            return temp;</span>
+<span class="nc" id="L110">        } catch (IOException e) {</span>
+<span class="nc" id="L111">            throw new UncheckedIOException(&quot;Não foi possível preparar a mídia para reprodução.&quot;, e);</span>
+        }
+    }
+
+    public void remover(long midiaId) {
+<span class="pc" id="L116">        Midia m = midias.buscarPorId(midiaId).orElseThrow(() -&gt; new NaoEncontradoException(&quot;Mídia não encontrada.&quot;));</span>
+<span class="fc" id="L117">        acesso.exigirAutoria(m.eventoId());</span>
+<span class="fc" id="L118">        midias.excluir(midiaId);</span>
+<span class="fc" id="L119">        LOG.info(&quot;Mídia {} removida do evento {}&quot;, midiaId, m.eventoId());</span>
+<span class="fc" id="L120">    }</span>
+
+    /** Remove arquivos temporários de execuções anteriores. */
+    public void limparTemporarios() {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (!Files.isDirectory(diretorioTemporario)) {</span>
+<span class="nc" id="L125">            return;</span>
+        }
+<span class="fc" id="L127">        try (DirectoryStream&lt;Path&gt; ds = Files.newDirectoryStream(diretorioTemporario, &quot;midia-*&quot;)) {</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            for (Path p : ds) {</span>
+<span class="fc" id="L129">                Files.deleteIfExists(p);</span>
+<span class="fc" id="L130">            }</span>
+<span class="nc" id="L131">        } catch (IOException e) {</span>
+<span class="nc" id="L132">            LOG.warn(&quot;Falha ao limpar temporários: {}&quot;, e.getMessage());</span>
+<span class="fc" id="L133">        }</span>
+<span class="fc" id="L134">    }</span>
+
+    private Midia obterAutorizada(long midiaId) {
+<span class="pc" id="L137">        Midia m = midias.buscarPorId(midiaId).orElseThrow(() -&gt; new NaoEncontradoException(&quot;Mídia não encontrada.&quot;));</span>
+<span class="fc" id="L138">        acesso.exigirLeitura(m.eventoId());</span>
+<span class="fc" id="L139">        return m;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

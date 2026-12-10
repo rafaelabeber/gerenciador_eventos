@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DialogoBase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">DialogoBase.java</span></div><h1>DialogoBase.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.view.Icones;
+
+import java.awt.Component;
+import java.awt.Window;
+import java.awt.event.KeyEvent;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+
+/** Base dos diálogos modais: ícone, centralização e fechamento com ESC. */
+abstract class DialogoBase extends JDialog {
+
+    private static final long serialVersionUID = 1L;
+
+    DialogoBase(Component pai, String titulo, String nome) {
+<span class="fc" id="L19">        super(janela(pai), titulo, ModalityType.APPLICATION_MODAL);</span>
+<span class="fc" id="L20">        setName(nome);</span>
+<span class="fc" id="L21">        setIconImages(Icones.iconesJanela());</span>
+<span class="fc" id="L22">        setDefaultCloseOperation(DISPOSE_ON_CLOSE);</span>
+<span class="pc" id="L23">        getRootPane().registerKeyboardAction(e -&gt; dispose(),</span>
+<span class="fc" id="L24">                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);</span>
+<span class="fc" id="L25">    }</span>
+
+    private static Window janela(Component pai) {
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (pai == null) {</span>
+<span class="nc" id="L29">            return null;</span>
+        }
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        return pai instanceof Window w ? w : SwingUtilities.getWindowAncestor(pai);</span>
+    }
+
+    /** Ajusta tamanho e posição antes de exibir. */
+    void finalizarLayout() {
+<span class="fc" id="L36">        pack();</span>
+<span class="fc" id="L37">        setLocationRelativeTo(getOwner());</span>
+<span class="fc" id="L38">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Icones.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view</a> &gt; <span class="el_source">Icones.java</span></div><h1>Icones.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view;
+
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+
+import java.awt.Image;
+import java.util.ArrayList;
+import java.util.List;
+import javax.imageio.ImageIO;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+
+/** Acesso aos ícones (SVG em /icons) e ao ícone da aplicação (PNG em /images). */
+public final class Icones {
+
+    private Icones() {
+    }
+
+    public static Icon get(String nome) {
+<span class="fc" id="L19">        return get(nome, 16);</span>
+    }
+
+    public static Icon get(String nome, int tamanho) {
+<span class="fc" id="L23">        return new FlatSVGIcon(&quot;icons/&quot; + nome + &quot;.svg&quot;, tamanho, tamanho);</span>
+    }
+
+    /** Ícone monocromático branco, para botões com fundo colorido. */
+    public static Icon branco(String nome) {
+<span class="fc" id="L28">        FlatSVGIcon icone = new FlatSVGIcon(&quot;icons/&quot; + nome + &quot;.svg&quot;, 16, 16);</span>
+<span class="fc" id="L29">        icone.setColorFilter(new FlatSVGIcon.ColorFilter(c -&gt; java.awt.Color.WHITE));</span>
+<span class="fc" id="L30">        return icone;</span>
+    }
+
+    /** Ícone da aplicação em vários tamanhos, para janelas e barra de tarefas. */
+    public static List&lt;Image&gt; iconesJanela() {
+<span class="fc" id="L35">        List&lt;Image&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (int t : new int[] {16, 32, 48, 64, 128, 256}) {</span>
+<span class="fc" id="L37">            Image img = imagem(&quot;/images/app-icon-&quot; + t + &quot;.png&quot;);</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (img != null) {</span>
+<span class="fc" id="L39">                lista.add(img);</span>
+            }
+        }
+<span class="fc" id="L42">        return lista;</span>
+    }
+
+    public static ImageIcon logo(int tamanho) {
+<span class="fc" id="L46">        Image img = imagem(&quot;/images/app-icon-256.png&quot;);</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        return img == null ? new ImageIcon() : new ImageIcon(img.getScaledInstance(tamanho, tamanho, Image.SCALE_SMOOTH));</span>
+    }
+
+    private static Image imagem(String caminho) {
+<span class="fc" id="L51">        try (var in = Icones.class.getResourceAsStream(caminho)) {</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            return in == null ? null : ImageIO.read(in);</span>
+<span class="nc" id="L53">        } catch (java.io.IOException e) {</span>
+<span class="nc" id="L54">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

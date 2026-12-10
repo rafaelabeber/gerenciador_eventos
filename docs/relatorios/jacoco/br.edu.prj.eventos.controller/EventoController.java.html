@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.controller</a> &gt; <span class="el_source">EventoController.java</span></div><h1>EventoController.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.controller;
+
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.domain.EventoDados;
+import br.edu.prj.eventos.domain.FiltroEvento;
+import br.edu.prj.eventos.service.EventoService;
+
+import java.util.List;
+
+/** Ações das telas &quot;Meus eventos&quot;, &quot;Cadastro de evento&quot;, &quot;Eventos compartilhados&quot; e &quot;Detalhes&quot;. */
+public final class EventoController {
+
+    private final EventoService service;
+
+<span class="fc" id="L15">    public EventoController(EventoService service) {</span>
+<span class="fc" id="L16">        this.service = service;</span>
+<span class="fc" id="L17">    }</span>
+
+    public Resultado&lt;List&lt;Evento&gt;&gt; listarMeus(String nome, String dataDe, String dataAte, String local) {
+<span class="fc" id="L20">        return Acao.executar(() -&gt; service.listarMeusEventos(filtro(nome, dataDe, dataAte, local, null)));</span>
+    }
+
+    public Resultado&lt;List&lt;Evento&gt;&gt; listarCompartilhados(String nome, String dataDe, String dataAte,
+                                                        String local, String autor) {
+<span class="fc" id="L25">        return Acao.executar(() -&gt; service.listarCompartilhadosComigo(filtro(nome, dataDe, dataAte, local, autor)));</span>
+    }
+
+    public Resultado&lt;Evento&gt; detalhar(long id) {
+<span class="fc" id="L29">        return Acao.executar(() -&gt; service.detalhar(id));</span>
+    }
+
+    /** Cria (id nulo) ou altera um evento a partir dos campos da tela. */
+    public Resultado&lt;Evento&gt; salvar(Long id, String nome, String dataTexto, String local, String descricao) {
+<span class="fc" id="L34">        return Acao.executar(() -&gt; {</span>
+<span class="fc" id="L35">            EventoDados dados = new EventoDados(nome, Datas.converter(dataTexto, &quot;Data&quot;), local, descricao);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            return id == null ? service.criar(dados) : service.atualizar(id, dados);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        }, id == null ? &quot;Evento cadastrado com sucesso.&quot; : &quot;Evento atualizado com sucesso.&quot;);</span>
+    }
+
+    public Resultado&lt;Void&gt; excluir(long id) {
+<span class="fc" id="L41">        return Acao.executar(() -&gt; service.excluir(id), &quot;Evento excluído.&quot;);</span>
+    }
+
+    private static FiltroEvento filtro(String nome, String de, String ate, String local, String autor) {
+<span class="fc" id="L45">        return new FiltroEvento(nome, Datas.converterOpcional(de, &quot;Data inicial&quot;),</span>
+<span class="fc" id="L46">                Datas.converterOpcional(ate, &quot;Data final&quot;), local, autor);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

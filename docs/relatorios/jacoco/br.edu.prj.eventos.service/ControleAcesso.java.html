@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ControleAcesso.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service</a> &gt; <span class="el_source">ControleAcesso.java</span></div><h1>ControleAcesso.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service;
+
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.domain.Perfil;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.repository.CompartilhamentoRepository;
+import br.edu.prj.eventos.repository.EventoRepository;
+import br.edu.prj.eventos.service.exception.AcessoNegadoException;
+import br.edu.prj.eventos.service.exception.NaoEncontradoException;
+import br.edu.prj.eventos.service.security.Sessao;
+
+/**
+ * Regras centrais de autorização sobre eventos (matriz da seção 2.4):
+ * &lt;ul&gt;
+ *   &lt;li&gt;Escrita (alterar, excluir, mídias, compartilhar): somente o autor do evento.&lt;/li&gt;
+ *   &lt;li&gt;Leitura: o autor ou um visualizador com compartilhamento vigente.&lt;/li&gt;
+ *   &lt;li&gt;Administrador não tem acesso automático ao conteúdo dos eventos.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Para não revelar a existência de eventos privados, a falta de acesso de leitura é informada
+ * como &quot;não encontrado&quot;.
+ */
+public final class ControleAcesso {
+
+    static final String MSG_EVENTO_NAO_ENCONTRADO = &quot;Evento não encontrado ou sem permissão de acesso.&quot;;
+
+    private final EventoRepository eventos;
+    private final CompartilhamentoRepository compartilhamentos;
+    private final Sessao sessao;
+
+<span class="fc" id="L30">    public ControleAcesso(EventoRepository eventos, CompartilhamentoRepository compartilhamentos, Sessao sessao) {</span>
+<span class="fc" id="L31">        this.eventos = eventos;</span>
+<span class="fc" id="L32">        this.compartilhamentos = compartilhamentos;</span>
+<span class="fc" id="L33">        this.sessao = sessao;</span>
+<span class="fc" id="L34">    }</span>
+
+    /** Garante que o usuário autenticado é Autor e dono do evento. */
+    public Evento exigirAutoria(long eventoId) {
+<span class="fc" id="L38">        Usuario autor = sessao.exigirPerfil(Perfil.AUTOR);</span>
+<span class="fc" id="L39">        Evento evento = eventos.buscarPorId(eventoId)</span>
+<span class="pc" id="L40">                .orElseThrow(() -&gt; new NaoEncontradoException(MSG_EVENTO_NAO_ENCONTRADO));</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (!evento.pertenceA(autor.id())) {</span>
+<span class="fc" id="L42">            throw new AcessoNegadoException(&quot;Apenas o autor do evento pode realizar esta operação.&quot;);</span>
+        }
+<span class="fc" id="L44">        return evento;</span>
+    }
+
+    /** Garante que o usuário autenticado pode ler o evento (autor dono ou visualizador autorizado). */
+    public Evento exigirLeitura(long eventoId) {
+<span class="fc" id="L49">        Usuario u = sessao.exigirPerfil(Perfil.AUTOR, Perfil.VISUALIZADOR);</span>
+<span class="fc" id="L50">        Evento evento = eventos.buscarPorId(eventoId)</span>
+<span class="fc" id="L51">                .orElseThrow(() -&gt; new NaoEncontradoException(MSG_EVENTO_NAO_ENCONTRADO));</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        boolean permitido = u.temPerfil(Perfil.AUTOR)</span>
+<span class="fc" id="L53">                ? evento.pertenceA(u.id())</span>
+<span class="fc" id="L54">                : compartilhamentos.existe(eventoId, u.id());</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (!permitido) {</span>
+<span class="fc" id="L56">            throw new NaoEncontradoException(MSG_EVENTO_NAO_ENCONTRADO);</span>
+        }
+<span class="fc" id="L58">        return evento;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

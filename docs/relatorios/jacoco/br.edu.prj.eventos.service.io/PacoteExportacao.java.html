@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PacoteExportacao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.io</a> &gt; <span class="el_source">PacoteExportacao.java</span></div><h1>PacoteExportacao.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.io;
+
+import java.util.List;
+
+/**
+ * Estrutura independente de formato usada na exportação/importação.
+ * Os identificadores de origem são preservados apenas como referência; na importação
+ * novos identificadores são gerados e os relacionamentos são remapeados.
+ */
+public record PacoteExportacao(int versao, String exportadoEm, String autorLogin, List&lt;EventoExportado&gt; eventos) {
+
+    public static final int VERSAO_ATUAL = 1;
+
+<span class="fc" id="L14">    public PacoteExportacao {</span>
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        eventos = eventos == null ? List.of() : List.copyOf(eventos);</span>
+<span class="fc" id="L16">    }</span>
+
+    public record EventoExportado(long idOrigem, String nome, String data, String local, String descricao,
+                                  List&lt;MidiaExportada&gt; midias, List&lt;String&gt; compartilhadoCom) {
+<span class="fc" id="L20">        public EventoExportado {</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">            midias = midias == null ? List.of() : List.copyOf(midias);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">            compartilhadoCom = compartilhadoCom == null ? List.of() : List.copyOf(compartilhadoCom);</span>
+<span class="fc" id="L23">        }</span>
+    }
+
+<span class="fc" id="L26">    public record MidiaExportada(long idOrigem, String tipo, String nomeArquivo, String mimeType, byte[] conteudo) {</span>
+        @Override
+        public String toString() {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">            return &quot;MidiaExportada[&quot; + nomeArquivo + &quot;, &quot; + (conteudo == null ? 0 : conteudo.length) + &quot; bytes]&quot;;</span>
+        }
+
+        @Override
+        public boolean equals(Object o) {
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">            return o instanceof MidiaExportada m &amp;&amp; idOrigem == m.idOrigem</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">                    &amp;&amp; java.util.Objects.equals(tipo, m.tipo) &amp;&amp; java.util.Objects.equals(nomeArquivo, m.nomeArquivo)</span>
+<span class="pc bpc" id="L36" title="3 of 6 branches missed.">                    &amp;&amp; java.util.Objects.equals(mimeType, m.mimeType) &amp;&amp; java.util.Arrays.equals(conteudo, m.conteudo);</span>
+        }
+
+        @Override
+        public int hashCode() {
+<span class="fc" id="L41">            return java.util.Objects.hash(idOrigem, tipo, nomeArquivo, mimeType) * 31 + java.util.Arrays.hashCode(conteudo);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

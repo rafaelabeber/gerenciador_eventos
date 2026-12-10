@@ -1,0 +1,10 @@
+br.edu.prj:gerenciador-eventos:jar:1.0.0
++- org.xerial:sqlite-jdbc:jar:3.55.0.0:compile
++- com.formdev:flatlaf:jar:3.8:compile
++- com.formdev:flatlaf-extras:jar:3.8:compile
+|  \- com.github.weisj:jsvg:jar:2.2.0:runtime
++- com.google.code.gson:gson:jar:2.15.0:compile
+|  \- com.google.errorprone:error_prone_annotations:jar:2.50.0:compile
++- org.slf4j:slf4j-api:jar:2.0.20:compile
+\- ch.qos.logback:logback-classic:jar:1.5.21:runtime
+   \- ch.qos.logback:logback-core:jar:1.5.21:runtime

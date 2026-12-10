@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CompartilhamentoDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">CompartilhamentoDialog.java</span></div><h1>CompartilhamentoDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.controller.CompartilhamentoController;
+import br.edu.prj.eventos.controller.Resultado;
+import br.edu.prj.eventos.domain.Compartilhamento;
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.Componentes;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+
+/** Tela &quot;Compartilhamento&quot;: concessão e revogação do acesso de visualizadores. */
+public final class CompartilhamentoDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    private final transient CompartilhamentoController controller;
+    private final transient Evento evento;
+<span class="fc" id="L31">    private final DefaultListModel&lt;Usuario&gt; disponiveis = new DefaultListModel&lt;&gt;();</span>
+<span class="fc" id="L32">    private final DefaultListModel&lt;Compartilhamento&gt; autorizados = new DefaultListModel&lt;&gt;();</span>
+<span class="fc" id="L33">    private final JList&lt;Usuario&gt; listaDisponiveis = new JList&lt;&gt;(disponiveis);</span>
+<span class="fc" id="L34">    private final JList&lt;Compartilhamento&gt; listaAutorizados = new JList&lt;&gt;(autorizados);</span>
+
+    public CompartilhamentoDialog(Component pai, CompartilhamentoController controller, Evento evento) {
+<span class="fc" id="L37">        super(pai, &quot;Compartilhamento — &quot; + evento.nome(), &quot;compartilhamento&quot;);</span>
+<span class="fc" id="L38">        this.controller = controller;</span>
+<span class="fc" id="L39">        this.evento = evento;</span>
+<span class="fc" id="L40">        listaDisponiveis.setName(&quot;compartilhamento.disponiveis&quot;);</span>
+<span class="fc" id="L41">        listaAutorizados.setName(&quot;compartilhamento.autorizados&quot;);</span>
+<span class="fc" id="L42">        listaDisponiveis.setCellRenderer(renderer());</span>
+<span class="fc" id="L43">        listaAutorizados.setCellRenderer(renderer());</span>
+
+<span class="fc" id="L45">        JPanel colunas = new JPanel(new GridLayout(1, 2, 12, 0));</span>
+<span class="fc" id="L46">        colunas.setBorder(BorderFactory.createEmptyBorder(10, 12, 4, 12));</span>
+<span class="fc" id="L47">        colunas.add(coluna(&quot;Visualizadores disponíveis&quot;, listaDisponiveis,</span>
+<span class="fc" id="L48">                Componentes.botaoPrimario(&quot;compartilhamento.conceder&quot;, &quot;Conceder acesso&quot;, &quot;compartilhar&quot;,</span>
+<span class="fc" id="L49">                        e -&gt; conceder())));</span>
+<span class="fc" id="L50">        colunas.add(coluna(&quot;Pessoas autorizadas&quot;, listaAutorizados,</span>
+<span class="fc" id="L51">                Componentes.botao(&quot;compartilhamento.revogar&quot;, &quot;Revogar acesso&quot;, &quot;revogar&quot;, e -&gt; revogar())));</span>
+
+<span class="fc" id="L53">        JLabel dica = Componentes.rotulo(&quot;Selecione um ou mais visualizadores (Ctrl+clique). &quot;</span>
+                + &quot;Eventos sem compartilhamento são privados.&quot;);
+<span class="fc" id="L55">        dica.setBorder(BorderFactory.createEmptyBorder(4, 14, 10, 14));</span>
+<span class="fc" id="L56">        add(colunas, BorderLayout.CENTER);</span>
+<span class="fc" id="L57">        add(dica, BorderLayout.SOUTH);</span>
+<span class="fc" id="L58">        carregar();</span>
+<span class="fc" id="L59">        finalizarLayout();</span>
+<span class="fc" id="L60">    }</span>
+
+    private static JPanel coluna(String titulo, JList&lt;?&gt; lista, Component botao) {
+<span class="fc" id="L63">        JPanel p = new JPanel(new BorderLayout(0, 6));</span>
+<span class="fc" id="L64">        JScrollPane sp = new JScrollPane(lista);</span>
+<span class="fc" id="L65">        sp.setPreferredSize(new Dimension(300, 260));</span>
+<span class="fc" id="L66">        p.add(new JLabel(titulo), BorderLayout.NORTH);</span>
+<span class="fc" id="L67">        p.add(sp, BorderLayout.CENTER);</span>
+<span class="fc" id="L68">        p.add(botao, BorderLayout.SOUTH);</span>
+<span class="fc" id="L69">        return p;</span>
+    }
+
+    private void carregar() {
+<span class="fc" id="L73">        disponiveis.clear();</span>
+<span class="fc" id="L74">        autorizados.clear();</span>
+<span class="fc" id="L75">        Resultado&lt;List&lt;Usuario&gt;&gt; d = controller.disponiveis(evento.id());</span>
+<span class="fc" id="L76">        Resultado&lt;List&lt;Compartilhamento&gt;&gt; a = controller.autorizados(evento.id());</span>
+<span class="pc bpc" id="L77" title="2 of 4 branches missed.">        if (Dialogos.tratar(this, d, false) &amp;&amp; Dialogos.tratar(this, a, false)) {</span>
+<span class="fc" id="L78">            d.valor().forEach(disponiveis::addElement);</span>
+<span class="fc" id="L79">            a.valor().forEach(autorizados::addElement);</span>
+        }
+<span class="fc" id="L81">    }</span>
+
+    private void conceder() {
+<span class="fc" id="L84">        List&lt;Usuario&gt; selecionados = listaDisponiveis.getSelectedValuesList();</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (selecionados.isEmpty()) {</span>
+<span class="nc" id="L86">            Dialogos.erro(this, &quot;Selecione ao menos um visualizador.&quot;);</span>
+<span class="nc" id="L87">            return;</span>
+        }
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        for (Usuario u : selecionados) {</span>
+<span class="fc" id="L90">            Dialogos.tratar(this, controller.compartilhar(evento.id(), u.id()), false);</span>
+<span class="fc" id="L91">        }</span>
+<span class="fc" id="L92">        carregar();</span>
+<span class="fc" id="L93">    }</span>
+
+    private void revogar() {
+<span class="fc" id="L96">        Compartilhamento c = listaAutorizados.getSelectedValue();</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (c == null) {</span>
+<span class="nc" id="L98">            Dialogos.erro(this, &quot;Selecione uma pessoa autorizada.&quot;);</span>
+<span class="nc" id="L99">            return;</span>
+        }
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (Dialogos.confirmar(this, &quot;Revogar o acesso de &quot; + c.visualizadorNome() + &quot; ao evento?&quot;)) {</span>
+<span class="fc" id="L102">            Dialogos.tratar(this, controller.revogar(evento.id(), c.visualizadorId()), false);</span>
+<span class="fc" id="L103">            carregar();</span>
+        }
+<span class="fc" id="L105">    }</span>
+
+    private static DefaultListCellRenderer renderer() {
+<span class="fc" id="L108">        return new DefaultListCellRenderer() {</span>
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Component getListCellRendererComponent(JList&lt;?&gt; list, Object value, int index,
+                                                          boolean sel, boolean foco) {
+<span class="fc" id="L114">                Object texto = value;</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">                if (value instanceof Usuario u) {</span>
+<span class="fc" id="L116">                    texto = u.nome() + &quot; (&quot; + u.login() + &quot;)&quot;;</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                } else if (value instanceof Compartilhamento c) {</span>
+<span class="fc" id="L118">                    texto = c.visualizadorNome() + &quot; (&quot; + c.visualizadorLogin() + &quot;)&quot;;</span>
+                }
+<span class="fc" id="L120">                JLabel l = (JLabel) super.getListCellRendererComponent(list, texto, index, sel, foco);</span>
+<span class="fc" id="L121">                l.setIcon(br.edu.prj.eventos.view.Icones.get(&quot;usuario&quot;));</span>
+<span class="fc" id="L122">                return l;</span>
+            }
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

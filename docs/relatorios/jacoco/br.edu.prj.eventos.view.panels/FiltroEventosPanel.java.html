@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FiltroEventosPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.panels</a> &gt; <span class="el_source">FiltroEventosPanel.java</span></div><h1>FiltroEventosPanel.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.panels;
+
+import br.edu.prj.eventos.view.components.Componentes;
+
+import java.awt.FlowLayout;
+import javax.swing.JFormattedTextField;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+
+/** Campos de filtro de eventos: nome, intervalo de datas, local e (opcionalmente) autor. */
+final class FiltroEventosPanel extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+<span class="fc" id="L15">    final JTextField nome = Componentes.texto(&quot;filtro.nome&quot;, 12, &quot;Nome&quot;);</span>
+    final JFormattedTextField dataDe;
+    final JFormattedTextField dataAte;
+<span class="fc" id="L18">    final JTextField local = Componentes.texto(&quot;filtro.local&quot;, 10, &quot;Local&quot;);</span>
+    final JTextField autor;
+
+    FiltroEventosPanel(boolean comAutor, Runnable buscar) {
+<span class="fc" id="L22">        super(new FlowLayout(FlowLayout.LEFT, 8, 4));</span>
+<span class="fc" id="L23">        setOpaque(false);</span>
+<span class="fc" id="L24">        dataDe = Componentes.data(&quot;filtro.dataDe&quot;);</span>
+<span class="fc" id="L25">        dataAte = Componentes.data(&quot;filtro.dataAte&quot;);</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        autor = comAutor ? Componentes.texto(&quot;filtro.autor&quot;, 10, &quot;Autor&quot;) : null;</span>
+<span class="fc" id="L27">        add(Componentes.rotulo(&quot;Filtrar:&quot;));</span>
+<span class="fc" id="L28">        add(nome);</span>
+<span class="fc" id="L29">        add(Componentes.rotulo(&quot;de&quot;));</span>
+<span class="fc" id="L30">        add(dataDe);</span>
+<span class="fc" id="L31">        add(Componentes.rotulo(&quot;até&quot;));</span>
+<span class="fc" id="L32">        add(dataAte);</span>
+<span class="fc" id="L33">        add(local);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (autor != null) {</span>
+<span class="fc" id="L35">            add(autor);</span>
+<span class="pc" id="L36">            autor.addActionListener(e -&gt; buscar.run());</span>
+        }
+<span class="pc" id="L38">        add(Componentes.botao(&quot;filtro.buscar&quot;, &quot;Buscar&quot;, &quot;buscar&quot;, e -&gt; buscar.run()));</span>
+<span class="fc" id="L39">        add(Componentes.botao(&quot;filtro.limpar&quot;, &quot;Limpar&quot;, &quot;limpar&quot;, e -&gt; {</span>
+<span class="nc" id="L40">            limpar();</span>
+<span class="nc" id="L41">            buscar.run();</span>
+<span class="nc" id="L42">        }));</span>
+<span class="pc" id="L43">        nome.addActionListener(e -&gt; buscar.run());</span>
+<span class="pc" id="L44">        local.addActionListener(e -&gt; buscar.run());</span>
+<span class="fc" id="L45">    }</span>
+
+    void limpar() {
+<span class="nc" id="L48">        nome.setText(&quot;&quot;);</span>
+<span class="nc" id="L49">        dataDe.setValue(null);</span>
+<span class="nc" id="L50">        dataDe.setText(&quot;&quot;);</span>
+<span class="nc" id="L51">        dataAte.setValue(null);</span>
+<span class="nc" id="L52">        dataAte.setText(&quot;&quot;);</span>
+<span class="nc" id="L53">        local.setText(&quot;&quot;);</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (autor != null) {</span>
+<span class="nc" id="L55">            autor.setText(&quot;&quot;);</span>
+        }
+<span class="nc" id="L57">    }</span>
+
+    String autorTexto() {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        return autor == null ? null : autor.getText();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

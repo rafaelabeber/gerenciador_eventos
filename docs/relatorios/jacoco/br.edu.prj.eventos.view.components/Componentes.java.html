@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Componentes.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.components</a> &gt; <span class="el_source">Componentes.java</span></div><h1>Componentes.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.components;
+
+import br.edu.prj.eventos.view.Icones;
+import br.edu.prj.eventos.view.Tema;
+
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.event.ActionListener;
+import java.text.ParseException;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFormattedTextField;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.text.MaskFormatter;
+
+/** Fábrica de componentes com aparência padronizada. Todos recebem nome para os testes E2E. */
+public final class Componentes {
+
+    private Componentes() {
+    }
+
+    public static JButton botao(String nome, String texto, String icone, ActionListener acao) {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        JButton b = new JButton(texto, icone == null ? null : Icones.get(icone));</span>
+<span class="fc" id="L26">        b.setName(nome);</span>
+<span class="fc" id="L27">        b.setFocusPainted(false);</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (acao != null) {</span>
+<span class="fc" id="L29">            b.addActionListener(acao);</span>
+        }
+<span class="fc" id="L31">        return b;</span>
+    }
+
+    /** Botão de ação principal (cor de destaque). */
+    public static JButton botaoPrimario(String nome, String texto, String icone, ActionListener acao) {
+<span class="fc" id="L36">        JButton b = botao(nome, texto, null, acao);</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (icone != null) {</span>
+<span class="fc" id="L38">            b.setIcon(Icones.branco(icone));</span>
+        }
+<span class="fc" id="L40">        b.putClientProperty(&quot;JButton.buttonType&quot;, &quot;default&quot;);</span>
+<span class="fc" id="L41">        b.setBackground(Tema.PRIMARIA);</span>
+<span class="fc" id="L42">        b.setForeground(Color.WHITE);</span>
+<span class="fc" id="L43">        return b;</span>
+    }
+
+    public static JTextField texto(String nome, int colunas, String dica) {
+<span class="fc" id="L47">        JTextField t = new JTextField(colunas);</span>
+<span class="fc" id="L48">        t.setName(nome);</span>
+<span class="fc" id="L49">        t.putClientProperty(&quot;JTextField.placeholderText&quot;, dica);</span>
+<span class="fc" id="L50">        t.putClientProperty(&quot;JTextField.showClearButton&quot;, true);</span>
+<span class="fc" id="L51">        return t;</span>
+    }
+
+    /** Campo de data com máscara dd/mm/aaaa. */
+    public static JFormattedTextField data(String nome) {
+        try {
+<span class="fc" id="L57">            MaskFormatter mf = new MaskFormatter(&quot;##/##/####&quot;);</span>
+<span class="fc" id="L58">            mf.setPlaceholderCharacter('_');</span>
+<span class="fc" id="L59">            JFormattedTextField f = new JFormattedTextField(mf);</span>
+<span class="fc" id="L60">            f.setName(nome);</span>
+<span class="fc" id="L61">            f.setColumns(9);</span>
+<span class="fc" id="L62">            f.setFocusLostBehavior(JFormattedTextField.COMMIT);</span>
+<span class="fc" id="L63">            f.setToolTipText(&quot;dd/mm/aaaa&quot;);</span>
+<span class="fc" id="L64">            return f;</span>
+<span class="nc" id="L65">        } catch (ParseException e) {</span>
+<span class="nc" id="L66">            throw new IllegalStateException(e);</span>
+        }
+    }
+
+    public static JLabel rotulo(String texto) {
+<span class="fc" id="L71">        JLabel l = new JLabel(texto);</span>
+<span class="fc" id="L72">        l.setForeground(Tema.TEXTO_SUAVE);</span>
+<span class="fc" id="L73">        return l;</span>
+    }
+
+    public static JPanel linha(int alinhamento) {
+<span class="fc" id="L77">        JPanel p = new JPanel(new FlowLayout(alinhamento, 8, 4));</span>
+<span class="fc" id="L78">        p.setOpaque(false);</span>
+<span class="fc" id="L79">        return p;</span>
+    }
+
+    public static JPanel cartao() {
+<span class="nc" id="L83">        JPanel p = new JPanel();</span>
+<span class="nc" id="L84">        p.setBackground(Color.WHITE);</span>
+<span class="nc" id="L85">        p.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L86">                BorderFactory.createLineBorder(new Color(0xE2E8F0), 1, true),</span>
+<span class="nc" id="L87">                BorderFactory.createEmptyBorder(12, 12, 12, 12)));</span>
+<span class="nc" id="L88">        return p;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

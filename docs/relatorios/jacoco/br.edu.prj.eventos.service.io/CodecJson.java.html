@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodecJson.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.io</a> &gt; <span class="el_source">CodecJson.java</span></div><h1>CodecJson.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.io;
+
+import br.edu.prj.eventos.domain.FormatoExportacao;
+import br.edu.prj.eventos.service.exception.ImportacaoException;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+/** Formato texto: JSON UTF-8, com o conteúdo das mídias em Base64. */
+<span class="fc" id="L25">public final class CodecJson implements CodecExportacao {</span>
+
+<span class="fc" id="L27">    private final Gson gson = new GsonBuilder()</span>
+<span class="fc" id="L28">            .setPrettyPrinting()</span>
+<span class="fc" id="L29">            .disableHtmlEscaping()</span>
+<span class="fc" id="L30">            .registerTypeAdapter(byte[].class, new Base64Adapter().nullSafe())</span>
+<span class="fc" id="L31">            .create();</span>
+
+    @Override
+    public FormatoExportacao formato() {
+<span class="fc" id="L35">        return FormatoExportacao.JSON;</span>
+    }
+
+    @Override
+    public void escrever(PacoteExportacao pacote, OutputStream saida) throws IOException {
+<span class="fc" id="L40">        Writer w = new OutputStreamWriter(saida, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L41">        gson.toJson(pacote, w);</span>
+<span class="fc" id="L42">        w.flush();</span>
+<span class="fc" id="L43">    }</span>
+
+    @Override
+    public PacoteExportacao ler(InputStream entrada) throws IOException {
+        try {
+<span class="fc" id="L48">            Reader r = new InputStreamReader(entrada, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L49">            PacoteExportacao p = gson.fromJson(r, PacoteExportacao.class);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (p == null) {</span>
+<span class="fc" id="L51">                throw new ImportacaoException(&quot;O arquivo JSON está vazio.&quot;);</span>
+            }
+<span class="fc" id="L53">            return p;</span>
+<span class="fc" id="L54">        } catch (JsonParseException | IllegalArgumentException e) {</span>
+<span class="fc" id="L55">            throw new ImportacaoException(&quot;Arquivo JSON inválido ou corrompido: &quot; + e.getMessage(), e);</span>
+        }
+    }
+
+    private static final class Base64Adapter extends TypeAdapter&lt;byte[]&gt; {
+        @Override
+        public void write(JsonWriter out, byte[] value) throws IOException {
+<span class="fc" id="L62">            out.value(Base64.getEncoder().encodeToString(value));</span>
+<span class="fc" id="L63">        }</span>
+
+        @Override
+        public byte[] read(JsonReader in) throws IOException {
+<span class="fc bfc" id="L67" title="All 2 branches covered.">            if (in.peek() != JsonToken.STRING) {</span>
+<span class="fc" id="L68">                throw new JsonParseException(&quot;conteúdo de mídia deve ser texto Base64&quot;);</span>
+            }
+<span class="fc" id="L70">            return Base64.getDecoder().decode(in.nextString());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

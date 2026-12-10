@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Exclusões do SpotBugs/FindSecBugs. Cada entrada precisa de justificativa (ver docs/AUDITORIA_SEGURANCA.md).
+-->
+<FindBugsFilter>
+  <!-- Records e DTOs imutáveis expõem arrays/listas por desenho (conteúdo binário de mídia); cópias defensivas
+       são feitas na camada de serviço. EI_EXPOSE_REP é ruído para records. -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+  <!-- Componentes Swing não são serializados pela aplicação. -->
+  <Match>
+    <Package name="~br\.edu\.prj\.eventos\.view.*"/>
+    <Bug pattern="SE_BAD_FIELD,SE_TRANSIENT_FIELD_NOT_RESTORED,SE_BAD_FIELD_STORE"/>
+  </Match>
+  <!-- SQL_INJECTION_JDBC (falso positivo revisado): todo SQL é montado apenas com constantes da própria classe
+       (SELECT_BASE, COLUNAS e cláusulas fixas de filtro); valores do usuário entram sempre por parâmetros "?".
+       Database executa somente o script de esquema embutido no JAR (/db/schema.sql). -->
+  <Match>
+    <Package name="br.edu.prj.eventos.repository.jdbc"/>
+    <Bug pattern="SQL_INJECTION_JDBC"/>
+  </Match>
+  <!-- PATH_TRAVERSAL_IN (falso positivo revisado): o prefixo do arquivo temporário usa o id numérico da mídia e a
+       extensão vem do enum FormatoMidia; o diretório é o tmp/ gerenciado pela aplicação. -->
+  <Match>
+    <Class name="br.edu.prj.eventos.service.MidiaService"/>
+    <Bug pattern="PATH_TRAVERSAL_IN"/>
+  </Match>
+  <!-- PATH_TRAVERSAL_IN (aceito): o caminho é escolhido pelo próprio usuário no JFileChooser (nome sugerido fixo). -->
+  <Match>
+    <Class name="br.edu.prj.eventos.view.dialogs.ExportacaoDialog"/>
+    <Bug pattern="PATH_TRAVERSAL_IN"/>
+  </Match>
+  <!-- POTENTIAL_XML_INJECTION (falso positivo revisado): os textos vêm de app.properties embutido e passam por
+       SobreDialog.esc(), que escapa &, <, > e aspas antes de compor o HTML do rótulo. -->
+  <Match>
+    <Class name="br.edu.prj.eventos.view.dialogs.SobreDialog"/>
+    <Bug pattern="POTENTIAL_XML_INJECTION"/>
+  </Match>
+  <!-- DM_EXIT (aceito): App encerra a JVM somente quando a inicialização falha (banco inacessível), após mostrar o erro. -->
+  <Match>
+    <Class name="~br\.edu\.prj\.eventos\.App(\$.*)?"/>
+    <Bug pattern="DM_EXIT"/>
+  </Match>
+</FindBugsFilter>

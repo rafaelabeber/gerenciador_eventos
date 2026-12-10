@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service</a> &gt; <span class="el_source">Validador.java</span></div><h1>Validador.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service;
+
+import br.edu.prj.eventos.service.exception.ValidacaoException;
+
+import java.time.LocalDate;
+import java.util.regex.Pattern;
+
+/** Regras de validação de entrada reutilizadas pelos services. */
+public final class Validador {
+
+    public static final int MAX_NOME = 120;
+    public static final int MAX_LOCAL = 150;
+    public static final int MAX_DESCRICAO = 4000;
+    public static final int MIN_SENHA = 8;
+    public static final int MAX_SENHA = 128;
+<span class="fc" id="L16">    public static final LocalDate DATA_MINIMA = LocalDate.of(1900, 1, 1);</span>
+<span class="fc" id="L17">    public static final LocalDate DATA_MAXIMA = LocalDate.of(2199, 12, 31);</span>
+
+<span class="fc" id="L19">    private static final Pattern LOGIN = Pattern.compile(&quot;[A-Za-z0-9._-]{3,40}&quot;);</span>
+<span class="fc" id="L20">    private static final Pattern CONTROLE = Pattern.compile(&quot;[\\p{Cntrl}&amp;&amp;[^\\r\\n\\t]]&quot;);</span>
+
+    private Validador() {
+    }
+
+    /** Texto obrigatório: não nulo, não vazio após trim e dentro do limite. Retorna o valor normalizado. */
+    public static String obrigatorio(String valor, String campo, int max) {
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (valor == null || valor.isBlank()) {</span>
+<span class="fc" id="L28">            throw new ValidacaoException(&quot;O campo \&quot;&quot; + campo + &quot;\&quot; é obrigatório.&quot;);</span>
+        }
+<span class="fc" id="L30">        return limitar(valor.strip(), campo, max);</span>
+    }
+
+    /** Texto opcional: retorna {@code null} quando vazio. */
+    public static String opcional(String valor, String campo, int max) {
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        if (valor == null || valor.isBlank()) {</span>
+<span class="fc" id="L36">            return null;</span>
+        }
+<span class="fc" id="L38">        return limitar(valor.strip(), campo, max);</span>
+    }
+
+    private static String limitar(String valor, String campo, int max) {
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (valor.length() &gt; max) {</span>
+<span class="fc" id="L43">            throw new ValidacaoException(&quot;O campo \&quot;&quot; + campo + &quot;\&quot; deve ter no máximo &quot; + max + &quot; caracteres.&quot;);</span>
+        }
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (CONTROLE.matcher(valor).find()) {</span>
+<span class="fc" id="L46">            throw new ValidacaoException(&quot;O campo \&quot;&quot; + campo + &quot;\&quot; contém caracteres inválidos.&quot;);</span>
+        }
+<span class="fc" id="L48">        return valor;</span>
+    }
+
+    public static String login(String login) {
+<span class="fc" id="L52">        String valor = obrigatorio(login, &quot;Login&quot;, 40);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (!LOGIN.matcher(valor).matches()) {</span>
+<span class="fc" id="L54">            throw new ValidacaoException(</span>
+                    &quot;O login deve ter de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.&quot;);
+        }
+<span class="fc" id="L57">        return valor;</span>
+    }
+
+    /** Política de senha: 8 a 128 caracteres, com ao menos uma letra e um número. */
+    public static void senha(char[] senha) {
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (senha == null || senha.length == 0) {</span>
+<span class="fc" id="L63">            throw new ValidacaoException(&quot;A senha é obrigatória.&quot;);</span>
+        }
+<span class="fc bfc" id="L65" title="All 4 branches covered.">        if (senha.length &lt; MIN_SENHA || senha.length &gt; MAX_SENHA) {</span>
+<span class="fc" id="L66">            throw new ValidacaoException(&quot;A senha deve ter entre &quot; + MIN_SENHA + &quot; e &quot; + MAX_SENHA + &quot; caracteres.&quot;);</span>
+        }
+<span class="fc" id="L68">        boolean letra = false;</span>
+<span class="fc" id="L69">        boolean numero = false;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (char c : senha) {</span>
+<span class="fc" id="L71">            letra |= Character.isLetter(c);</span>
+<span class="fc" id="L72">            numero |= Character.isDigit(c);</span>
+        }
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        if (!letra || !numero) {</span>
+<span class="fc" id="L75">            throw new ValidacaoException(&quot;A senha deve conter ao menos uma letra e um número.&quot;);</span>
+        }
+<span class="fc" id="L77">    }</span>
+
+    public static LocalDate data(LocalDate data) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (data == null) {</span>
+<span class="fc" id="L81">            throw new ValidacaoException(&quot;O campo \&quot;Data\&quot; é obrigatório e deve ser uma data válida.&quot;);</span>
+        }
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        if (data.isBefore(DATA_MINIMA) || data.isAfter(DATA_MAXIMA)) {</span>
+<span class="fc" id="L84">            throw new ValidacaoException(&quot;A data deve estar entre 01/01/1900 e 31/12/2199.&quot;);</span>
+        }
+<span class="fc" id="L86">        return data;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

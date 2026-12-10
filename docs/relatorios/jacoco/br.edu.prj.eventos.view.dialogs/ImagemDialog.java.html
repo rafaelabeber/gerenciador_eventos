@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ImagemDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">ImagemDialog.java</span></div><h1>ImagemDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Image;
+import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
+
+/** Visualização ampliada de uma imagem (ajustada à tela, com rolagem quando necessário). */
+public final class ImagemDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    public ImagemDialog(Component pai, String titulo, byte[] conteudo) {
+<span class="fc" id="L23">        super(pai, &quot;Imagem — &quot; + titulo, &quot;imagemAmpliada&quot;);</span>
+<span class="fc" id="L24">        JLabel label = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+        try {
+<span class="fc" id="L26">            BufferedImage img = ImageIO.read(new ByteArrayInputStream(conteudo));</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (img == null) {</span>
+<span class="nc" id="L28">                label.setText(&quot;Não foi possível exibir a imagem.&quot;);</span>
+            } else {
+<span class="fc" id="L30">                Dimension tela = Toolkit.getDefaultToolkit().getScreenSize();</span>
+<span class="fc" id="L31">                double escala = Math.min(1.0, Math.min((tela.width * 0.8) / img.getWidth(),</span>
+<span class="fc" id="L32">                        (tela.height * 0.8) / img.getHeight()));</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">                Image exibida = escala &lt; 1.0</span>
+<span class="nc" id="L34">                        ? img.getScaledInstance((int) (img.getWidth() * escala), (int) (img.getHeight() * escala),</span>
+                        Image.SCALE_SMOOTH)
+<span class="fc" id="L36">                        : img;</span>
+<span class="fc" id="L37">                label.setIcon(new ImageIcon(exibida));</span>
+            }
+<span class="nc" id="L39">        } catch (IOException e) {</span>
+<span class="nc" id="L40">            label.setText(&quot;Não foi possível exibir a imagem.&quot;);</span>
+<span class="fc" id="L41">        }</span>
+<span class="fc" id="L42">        add(new JScrollPane(label), BorderLayout.CENTER);</span>
+<span class="fc" id="L43">        finalizarLayout();</span>
+<span class="fc" id="L44">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventosCompartilhadosPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.panels</a> &gt; <span class="el_source">EventosCompartilhadosPanel.java</span></div><h1>EventosCompartilhadosPanel.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.panels;
+
+import br.edu.prj.eventos.config.AppContext;
+import br.edu.prj.eventos.controller.EventoController;
+import br.edu.prj.eventos.controller.Resultado;
+import br.edu.prj.eventos.domain.Evento;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.Componentes;
+import br.edu.prj.eventos.view.components.ModeloTabela;
+import br.edu.prj.eventos.view.components.ModeloTabela.Coluna;
+import br.edu.prj.eventos.view.components.Tabelas;
+import br.edu.prj.eventos.view.dialogs.EventoDetalhesDialog;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.time.LocalDate;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+
+/** Tela &quot;Eventos compartilhados&quot;: consulta dos eventos recebidos pelo visualizador. */
+public final class EventosCompartilhadosPanel extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+    private final transient AppContext ctx;
+    private final transient EventoController controller;
+    private final FiltroEventosPanel filtro;
+<span class="fc" id="L31">    private final ModeloTabela&lt;Evento&gt; modelo = new ModeloTabela&lt;&gt;(</span>
+            new Coluna&lt;&gt;(&quot;Nome&quot;, String.class, Evento::nome),
+            new Coluna&lt;&gt;(&quot;Data&quot;, LocalDate.class, Evento::data),
+            new Coluna&lt;&gt;(&quot;Local&quot;, String.class, Evento::local),
+            new Coluna&lt;&gt;(&quot;Autor&quot;, String.class, Evento::autorNome));
+<span class="fc" id="L36">    private final JTable tabela = Tabelas.criar(&quot;compartilhados.tabela&quot;, modelo);</span>
+
+    public EventosCompartilhadosPanel(AppContext ctx) {
+<span class="fc" id="L39">        super(new BorderLayout(0, 8));</span>
+<span class="fc" id="L40">        this.ctx = ctx;</span>
+<span class="fc" id="L41">        this.controller = ctx.eventos();</span>
+<span class="fc" id="L42">        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));</span>
+<span class="fc" id="L43">        filtro = new FiltroEventosPanel(true, this::carregar);</span>
+<span class="fc" id="L44">        JPanel acoes = Componentes.linha(FlowLayout.LEFT);</span>
+<span class="fc" id="L45">        acoes.add(Componentes.botaoPrimario(&quot;compartilhados.detalhes&quot;, &quot;Abrir detalhes&quot;, &quot;visualizar&quot;, e -&gt; abrir()));</span>
+<span class="pc" id="L46">        acoes.add(Componentes.botao(&quot;compartilhados.atualizar&quot;, &quot;Atualizar&quot;, &quot;atualizar&quot;, e -&gt; carregar()));</span>
+<span class="fc" id="L47">        JPanel topo = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L48">        topo.setOpaque(false);</span>
+<span class="fc" id="L49">        topo.add(filtro, BorderLayout.NORTH);</span>
+<span class="fc" id="L50">        topo.add(acoes, BorderLayout.SOUTH);</span>
+<span class="fc" id="L51">        add(topo, BorderLayout.NORTH);</span>
+<span class="fc" id="L52">        add(new JScrollPane(tabela), BorderLayout.CENTER);</span>
+<span class="fc" id="L53">        Tabelas.aoClicarDuasVezes(tabela, this::abrir);</span>
+<span class="fc" id="L54">        carregar();</span>
+<span class="fc" id="L55">    }</span>
+
+    public void carregar() {
+<span class="fc" id="L58">        Resultado&lt;List&lt;Evento&gt;&gt; r = controller.listarCompartilhados(filtro.nome.getText(), filtro.dataDe.getText(),</span>
+<span class="fc" id="L59">                filtro.dataAte.getText(), filtro.local.getText(), filtro.autorTexto());</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (Dialogos.tratar(this, r, false)) {</span>
+<span class="fc" id="L61">            modelo.setLinhas(r.valor());</span>
+        }
+<span class="fc" id="L63">    }</span>
+
+    private void abrir() {
+<span class="fc" id="L66">        Tabelas.selecionado(tabela, modelo).ifPresentOrElse(</span>
+<span class="fc" id="L67">                e -&gt; new EventoDetalhesDialog(this, ctx, e.id()).setVisible(true),</span>
+<span class="nc" id="L68">                () -&gt; Dialogos.erro(this, &quot;Selecione um evento na lista.&quot;));</span>
+<span class="fc" id="L69">        carregar(); // reflete eventuais revogações</span>
+<span class="fc" id="L70">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

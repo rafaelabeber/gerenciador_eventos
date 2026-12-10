@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProcessadorMidia.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.midia</a> &gt; <span class="el_source">ProcessadorMidia.java</span></div><h1>ProcessadorMidia.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.midia;
+
+import br.edu.prj.eventos.domain.ArquivoMidia;
+import br.edu.prj.eventos.domain.TipoMidia;
+import br.edu.prj.eventos.service.exception.ValidacaoException;
+
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Iterator;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+
+/**
+ * Valida mídias (nome, extensão, tamanho, assinatura e — para imagens — decodificação real)
+ * e gera miniaturas PNG. Imagens com dimensões excessivas são rejeitadas antes de serem
+ * decodificadas, evitando consumo exagerado de memória (&quot;decompression bomb&quot;).
+ */
+<span class="fc" id="L24">public final class ProcessadorMidia {</span>
+
+    public static final int LARGURA_MINIATURA = 160;
+    public static final int ALTURA_MINIATURA = 120;
+    static final long MAX_PIXELS = 40_000_000L;
+    private static final int MAX_NOME_ARQUIVO = 150;
+
+    public MidiaProcessada processar(ArquivoMidia arquivo) {
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (arquivo == null) {</span>
+<span class="fc" id="L33">            throw new ValidacaoException(&quot;Nenhum arquivo informado.&quot;);</span>
+        }
+<span class="fc" id="L35">        String nome = sanitizarNome(arquivo.nomeArquivo());</span>
+<span class="fc" id="L36">        FormatoMidia formato = FormatoMidia.porExtensao(nome).orElseThrow(() -&gt; new ValidacaoException(</span>
+<span class="fc" id="L37">                &quot;Formato de arquivo não suportado: \&quot;&quot; + nome + &quot;\&quot;. &quot; + FormatoMidia.descricaoFormatosAceitos()));</span>
+<span class="fc" id="L38">        byte[] conteudo = arquivo.conteudo();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (conteudo.length == 0) {</span>
+<span class="fc" id="L40">            throw new ValidacaoException(&quot;O arquivo \&quot;&quot; + nome + &quot;\&quot; está vazio.&quot;);</span>
+        }
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (conteudo.length &gt; formato.limiteBytes()) {</span>
+<span class="fc" id="L43">            throw new ValidacaoException(&quot;O arquivo \&quot;&quot; + nome + &quot;\&quot; excede o limite de &quot;</span>
+<span class="fc" id="L44">                    + formato.limiteBytes() / (1024 * 1024) + &quot; MB para &quot; + formato.tipo() + &quot;.&quot;);</span>
+        }
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (!formato.assinaturaConfere(conteudo)) {</span>
+<span class="fc" id="L47">            throw new ValidacaoException(&quot;O conteúdo de \&quot;&quot; + nome + &quot;\&quot; não corresponde a um arquivo &quot;</span>
+<span class="fc" id="L48">                    + formato.name() + &quot; válido.&quot;);</span>
+        }
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        byte[] miniatura = formato.tipo() == TipoMidia.IMAGEM ? gerarMiniatura(nome, conteudo) : null;</span>
+<span class="fc" id="L51">        return new MidiaProcessada(formato, nome, conteudo, miniatura);</span>
+    }
+
+    /**
+     * Mantém apenas o nome-base do arquivo (sem diretórios), remove caracteres de controle e
+     * separadores de caminho e limita o tamanho — o nome nunca é usado para montar caminhos.
+     */
+    public static String sanitizarNome(String nomeOriginal) {
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (nomeOriginal == null || nomeOriginal.isBlank()) {</span>
+<span class="fc" id="L60">            throw new ValidacaoException(&quot;Nome de arquivo inválido.&quot;);</span>
+        }
+<span class="fc" id="L62">        String nome = nomeOriginal.replace('\\', '/');</span>
+<span class="fc" id="L63">        nome = nome.substring(nome.lastIndexOf('/') + 1);</span>
+<span class="fc" id="L64">        nome = nome.replaceAll(&quot;[\\p{Cntrl}:*?\&quot;&lt;&gt;|]&quot;, &quot;_&quot;).strip();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        while (nome.startsWith(&quot;.&quot;)) {</span>
+<span class="fc" id="L66">            nome = nome.substring(1);</span>
+        }
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (nome.isBlank()) {</span>
+<span class="fc" id="L69">            throw new ValidacaoException(&quot;Nome de arquivo inválido.&quot;);</span>
+        }
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (nome.length() &gt; MAX_NOME_ARQUIVO) {</span>
+<span class="fc" id="L72">            int ponto = nome.lastIndexOf('.');</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">            String ext = ponto &gt; 0 ? nome.substring(ponto) : &quot;&quot;;</span>
+<span class="fc" id="L74">            nome = nome.substring(0, MAX_NOME_ARQUIVO - ext.length()) + ext;</span>
+        }
+<span class="fc" id="L76">        return nome;</span>
+    }
+
+    private static byte[] gerarMiniatura(String nome, byte[] conteudo) {
+<span class="fc" id="L80">        BufferedImage original = lerImagemSegura(nome, conteudo);</span>
+<span class="fc" id="L81">        double escala = Math.min(1.0, Math.min(</span>
+<span class="fc" id="L82">                (double) LARGURA_MINIATURA / original.getWidth(),</span>
+<span class="fc" id="L83">                (double) ALTURA_MINIATURA / original.getHeight()));</span>
+<span class="fc" id="L84">        int w = Math.max(1, (int) Math.round(original.getWidth() * escala));</span>
+<span class="fc" id="L85">        int h = Math.max(1, (int) Math.round(original.getHeight() * escala));</span>
+<span class="fc" id="L86">        BufferedImage mini = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);</span>
+<span class="fc" id="L87">        Graphics2D g = mini.createGraphics();</span>
+        try {
+<span class="fc" id="L89">            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);</span>
+<span class="fc" id="L90">            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);</span>
+<span class="fc" id="L91">            g.drawImage(original, 0, 0, w, h, null);</span>
+        } finally {
+<span class="fc" id="L93">            g.dispose();</span>
+        }
+<span class="fc" id="L95">        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {</span>
+<span class="fc" id="L96">            ImageIO.write(mini, &quot;png&quot;, out);</span>
+<span class="fc" id="L97">            return out.toByteArray();</span>
+<span class="nc" id="L98">        } catch (IOException e) {</span>
+<span class="nc" id="L99">            throw new UncheckedIOException(e);</span>
+        }
+    }
+
+    private static BufferedImage lerImagemSegura(String nome, byte[] conteudo) {
+<span class="fc" id="L104">        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(conteudo))) {</span>
+<span class="fc" id="L105">            Iterator&lt;ImageReader&gt; leitores = ImageIO.getImageReaders(iis);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            if (!leitores.hasNext()) {</span>
+<span class="nc" id="L107">                throw new ValidacaoException(&quot;Não foi possível ler a imagem \&quot;&quot; + nome + &quot;\&quot;.&quot;);</span>
+            }
+<span class="fc" id="L109">            ImageReader leitor = leitores.next();</span>
+            try {
+<span class="fc" id="L111">                leitor.setInput(iis, true, true);</span>
+<span class="fc" id="L112">                long pixels = (long) leitor.getWidth(0) * leitor.getHeight(0);</span>
+<span class="pc bpc" id="L113" title="2 of 4 branches missed.">                if (pixels &lt;= 0 || pixels &gt; MAX_PIXELS) {</span>
+<span class="nc" id="L114">                    throw new ValidacaoException(&quot;A imagem \&quot;&quot; + nome + &quot;\&quot; tem dimensões inválidas ou excessivas.&quot;);</span>
+                }
+<span class="fc" id="L116">                BufferedImage img = leitor.read(0);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                if (img == null) {</span>
+<span class="nc" id="L118">                    throw new ValidacaoException(&quot;Não foi possível ler a imagem \&quot;&quot; + nome + &quot;\&quot;.&quot;);</span>
+                }
+<span class="fc" id="L120">                return img;</span>
+            } finally {
+<span class="fc" id="L122">                leitor.dispose();</span>
+            }
+<span class="fc" id="L124">        } catch (IOException | RuntimeException e) {</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">            if (e instanceof ValidacaoException v) {</span>
+<span class="nc" id="L126">                throw v;</span>
+            }
+<span class="fc" id="L128">            throw new ValidacaoException(&quot;A imagem \&quot;&quot; + nome + &quot;\&quot; está corrompida ou em formato inválido.&quot;, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuariosPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.panels</a> &gt; <span class="el_source">UsuariosPanel.java</span></div><h1>UsuariosPanel.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.panels;
+
+import br.edu.prj.eventos.config.AppContext;
+import br.edu.prj.eventos.controller.Resultado;
+import br.edu.prj.eventos.controller.UsuarioController;
+import br.edu.prj.eventos.domain.Perfil;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.Componentes;
+import br.edu.prj.eventos.view.components.ModeloTabela;
+import br.edu.prj.eventos.view.components.ModeloTabela.Coluna;
+import br.edu.prj.eventos.view.components.Tabelas;
+import br.edu.prj.eventos.view.dialogs.RedefinirSenhaDialog;
+import br.edu.prj.eventos.view.dialogs.UsuarioFormDialog;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import javax.swing.BorderFactory;
+import javax.swing.JComboBox;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+
+/** Tela &quot;Usuários&quot;: listagem, filtros e operações administrativas. */
+public final class UsuariosPanel extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+    private final transient UsuarioController controller;
+<span class="fc" id="L34">    private final JTextField filtroNome = Componentes.texto(&quot;usuarios.filtroNome&quot;, 14, &quot;Nome&quot;);</span>
+<span class="fc" id="L35">    private final JTextField filtroLogin = Componentes.texto(&quot;usuarios.filtroLogin&quot;, 10, &quot;Login&quot;);</span>
+<span class="fc" id="L36">    private final JComboBox&lt;Object&gt; filtroPerfil = new JComboBox&lt;&gt;();</span>
+<span class="fc" id="L37">    private final ModeloTabela&lt;Usuario&gt; modelo = new ModeloTabela&lt;&gt;(</span>
+            new Coluna&lt;&gt;(&quot;Nome&quot;, String.class, Usuario::nome),
+            new Coluna&lt;&gt;(&quot;Login&quot;, String.class, Usuario::login),
+<span class="fc" id="L40">            new Coluna&lt;&gt;(&quot;Perfil&quot;, String.class, u -&gt; u.perfil().getDescricao()),</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            new Coluna&lt;&gt;(&quot;Situação&quot;, String.class, u -&gt; u.ativo() ? &quot;Ativa&quot; : &quot;Desativada&quot;),</span>
+            new Coluna&lt;&gt;(&quot;Criado em&quot;, LocalDateTime.class, Usuario::criadoEm));
+<span class="fc" id="L43">    private final JTable tabela = Tabelas.criar(&quot;usuarios.tabela&quot;, modelo);</span>
+
+    public UsuariosPanel(AppContext ctx) {
+<span class="fc" id="L46">        super(new BorderLayout(0, 8));</span>
+<span class="fc" id="L47">        this.controller = ctx.usuarios();</span>
+<span class="fc" id="L48">        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));</span>
+
+<span class="fc" id="L50">        filtroPerfil.setName(&quot;usuarios.filtroPerfil&quot;);</span>
+<span class="fc" id="L51">        filtroPerfil.addItem(&quot;Todos os perfis&quot;);</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        for (Perfil p : Perfil.values()) {</span>
+<span class="fc" id="L53">            filtroPerfil.addItem(p);</span>
+        }
+
+<span class="fc" id="L56">        JPanel filtros = Componentes.linha(FlowLayout.LEFT);</span>
+<span class="fc" id="L57">        filtros.add(Componentes.rotulo(&quot;Filtrar:&quot;));</span>
+<span class="fc" id="L58">        filtros.add(filtroNome);</span>
+<span class="fc" id="L59">        filtros.add(filtroLogin);</span>
+<span class="fc" id="L60">        filtros.add(filtroPerfil);</span>
+<span class="fc" id="L61">        filtros.add(Componentes.botao(&quot;usuarios.buscar&quot;, &quot;Buscar&quot;, &quot;buscar&quot;, e -&gt; carregar()));</span>
+<span class="fc" id="L62">        filtros.add(Componentes.botao(&quot;usuarios.limpar&quot;, &quot;Limpar&quot;, &quot;limpar&quot;, e -&gt; limparFiltros()));</span>
+<span class="pc" id="L63">        filtroNome.addActionListener(e -&gt; carregar());</span>
+<span class="pc" id="L64">        filtroLogin.addActionListener(e -&gt; carregar());</span>
+
+<span class="fc" id="L66">        JPanel acoes = Componentes.linha(FlowLayout.LEFT);</span>
+<span class="fc" id="L67">        acoes.add(Componentes.botaoPrimario(&quot;usuarios.novo&quot;, &quot;Novo usuário&quot;, &quot;adicionar&quot;, e -&gt; novo()));</span>
+<span class="pc" id="L68">        acoes.add(Componentes.botao(&quot;usuarios.editar&quot;, &quot;Editar&quot;, &quot;editar&quot;, e -&gt; editar()));</span>
+<span class="pc" id="L69">        acoes.add(Componentes.botao(&quot;usuarios.ativar&quot;, &quot;Ativar/Desativar&quot;, &quot;ativar&quot;, e -&gt; alternarAtivo()));</span>
+<span class="pc" id="L70">        acoes.add(Componentes.botao(&quot;usuarios.senha&quot;, &quot;Redefinir senha&quot;, &quot;chave&quot;, e -&gt; redefinirSenha()));</span>
+<span class="pc" id="L71">        acoes.add(Componentes.botao(&quot;usuarios.excluir&quot;, &quot;Excluir&quot;, &quot;excluir&quot;, e -&gt; excluir()));</span>
+
+<span class="fc" id="L73">        JPanel topo = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L74">        topo.setOpaque(false);</span>
+<span class="fc" id="L75">        topo.add(filtros, BorderLayout.NORTH);</span>
+<span class="fc" id="L76">        topo.add(acoes, BorderLayout.SOUTH);</span>
+<span class="fc" id="L77">        add(topo, BorderLayout.NORTH);</span>
+<span class="fc" id="L78">        add(new JScrollPane(tabela), BorderLayout.CENTER);</span>
+<span class="fc" id="L79">        Tabelas.aoClicarDuasVezes(tabela, this::editar);</span>
+<span class="fc" id="L80">        carregar();</span>
+<span class="fc" id="L81">    }</span>
+
+    private void carregar() {
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        Perfil perfil = filtroPerfil.getSelectedItem() instanceof Perfil p ? p : null;</span>
+<span class="fc" id="L85">        Resultado&lt;List&lt;Usuario&gt;&gt; r = controller.listar(filtroNome.getText(), filtroLogin.getText(), perfil);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (Dialogos.tratar(this, r, false)) {</span>
+<span class="fc" id="L87">            modelo.setLinhas(r.valor());</span>
+        }
+<span class="fc" id="L89">    }</span>
+
+    private void limparFiltros() {
+<span class="fc" id="L92">        filtroNome.setText(&quot;&quot;);</span>
+<span class="fc" id="L93">        filtroLogin.setText(&quot;&quot;);</span>
+<span class="fc" id="L94">        filtroPerfil.setSelectedIndex(0);</span>
+<span class="fc" id="L95">        carregar();</span>
+<span class="fc" id="L96">    }</span>
+
+    private Optional&lt;Usuario&gt; selecionado() {
+<span class="nc" id="L99">        Optional&lt;Usuario&gt; u = Tabelas.selecionado(tabela, modelo);</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (u.isEmpty()) {</span>
+<span class="nc" id="L101">            Dialogos.erro(this, &quot;Selecione um usuário na lista.&quot;);</span>
+        }
+<span class="nc" id="L103">        return u;</span>
+    }
+
+    private void novo() {
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        if (new UsuarioFormDialog(this, controller, null).abrir()) {</span>
+<span class="nc" id="L108">            carregar();</span>
+        }
+<span class="fc" id="L110">    }</span>
+
+    private void editar() {
+<span class="nc" id="L113">        selecionado().ifPresent(u -&gt; {</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (new UsuarioFormDialog(this, controller, u).abrir()) {</span>
+<span class="nc" id="L115">                carregar();</span>
+            }
+<span class="nc" id="L117">        });</span>
+<span class="nc" id="L118">    }</span>
+
+    private void alternarAtivo() {
+<span class="nc" id="L121">        selecionado().ifPresent(u -&gt; {</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">            String acao = u.ativo() ? &quot;desativar&quot; : &quot;ativar&quot;;</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            if (Dialogos.confirmar(this, &quot;Deseja &quot; + acao + &quot; a conta de &quot; + u.nome() + &quot;?&quot;)</span>
+<span class="nc bnc" id="L124" title="All 4 branches missed.">                    &amp;&amp; Dialogos.tratar(this, controller.definirAtivo(u.id(), !u.ativo()), true)) {</span>
+<span class="nc" id="L125">                carregar();</span>
+            }
+<span class="nc" id="L127">        });</span>
+<span class="nc" id="L128">    }</span>
+
+    private void redefinirSenha() {
+<span class="nc" id="L131">        selecionado().ifPresent(u -&gt; new RedefinirSenhaDialog(this, controller, u).setVisible(true));</span>
+<span class="nc" id="L132">    }</span>
+
+    private void excluir() {
+<span class="nc" id="L135">        selecionado().ifPresent(u -&gt; {</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">            if (Dialogos.confirmar(this, &quot;Excluir definitivamente o usuário \&quot;&quot; + u.nome()</span>
+                    + &quot;\&quot;?\nEsta operação não pode ser desfeita.&quot;)
+<span class="nc bnc" id="L138" title="All 2 branches missed.">                    &amp;&amp; Dialogos.tratar(this, controller.excluir(u.id()), true)) {</span>
+<span class="nc" id="L139">                carregar();</span>
+            }
+<span class="nc" id="L141">        });</span>
+<span class="nc" id="L142">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

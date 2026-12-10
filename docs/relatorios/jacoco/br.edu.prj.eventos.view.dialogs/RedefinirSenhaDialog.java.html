@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RedefinirSenhaDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.dialogs</a> &gt; <span class="el_source">RedefinirSenhaDialog.java</span></div><h1>RedefinirSenhaDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.dialogs;
+
+import br.edu.prj.eventos.controller.UsuarioController;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.view.Dialogos;
+import br.edu.prj.eventos.view.components.Componentes;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+
+/** Redefinição de senha de um usuário pelo administrador. */
+public final class RedefinirSenhaDialog extends DialogoBase {
+
+    private static final long serialVersionUID = 1L;
+
+    public RedefinirSenhaDialog(Component pai, UsuarioController controller, Usuario usuario) {
+<span class="nc" id="L21">        super(pai, &quot;Redefinir senha&quot;, &quot;redefinirSenha&quot;);</span>
+<span class="nc" id="L22">        JPasswordField nova = new JPasswordField(16);</span>
+<span class="nc" id="L23">        JPasswordField conf = new JPasswordField(16);</span>
+<span class="nc" id="L24">        nova.setName(&quot;redefinirSenha.nova&quot;);</span>
+<span class="nc" id="L25">        conf.setName(&quot;redefinirSenha.confirmacao&quot;);</span>
+<span class="nc" id="L26">        Formulario f = new Formulario()</span>
+<span class="nc" id="L27">                .campo(&quot;Usuário&quot;, new JLabel(usuario.nome() + &quot; (&quot; + usuario.login() + &quot;)&quot;))</span>
+<span class="nc" id="L28">                .campo(&quot;Nova senha*&quot;, nova)</span>
+<span class="nc" id="L29">                .campo(&quot;Confirmar*&quot;, conf);</span>
+<span class="nc" id="L30">        JPanel botoes = Componentes.linha(FlowLayout.RIGHT);</span>
+<span class="nc" id="L31">        botoes.add(Componentes.botao(&quot;redefinirSenha.cancelar&quot;, &quot;Cancelar&quot;, &quot;cancelar&quot;, e -&gt; dispose()));</span>
+<span class="nc" id="L32">        botoes.add(Componentes.botaoPrimario(&quot;redefinirSenha.salvar&quot;, &quot;Redefinir&quot;, &quot;chave&quot;, e -&gt; {</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">            if (Dialogos.confirmar(this, &quot;Confirma a redefinição da senha de &quot; + usuario.nome() + &quot;?&quot;)</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">                    &amp;&amp; Dialogos.tratar(this, controller.redefinirSenha(usuario.id(), nova.getPassword(),</span>
+<span class="nc" id="L35">                    conf.getPassword()), true)) {</span>
+<span class="nc" id="L36">                dispose();</span>
+            }
+<span class="nc" id="L38">        }));</span>
+<span class="nc" id="L39">        add(f, BorderLayout.CENTER);</span>
+<span class="nc" id="L40">        add(botoes, BorderLayout.SOUTH);</span>
+<span class="nc" id="L41">        finalizarLayout();</span>
+<span class="nc" id="L42">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

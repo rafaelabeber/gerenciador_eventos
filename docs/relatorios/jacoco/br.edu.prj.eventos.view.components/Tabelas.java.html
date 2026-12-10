@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Tabelas.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.view.components</a> &gt; <span class="el_source">Tabelas.java</span></div><h1>Tabelas.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.view.components;
+
+import br.edu.prj.eventos.controller.Datas;
+
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableRowSorter;
+
+/** Criação de tabelas ordenáveis (clique no cabeçalho) com renderização de datas no padrão brasileiro. */
+public final class Tabelas {
+
+<span class="fc" id="L19">    private static final DateTimeFormatter DATA_HORA = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy HH:mm&quot;);</span>
+
+    private Tabelas() {
+    }
+
+    public static &lt;T&gt; JTable criar(String nome, ModeloTabela&lt;T&gt; modelo) {
+<span class="fc" id="L25">        JTable t = new JTable(modelo);</span>
+<span class="fc" id="L26">        t.setName(nome);</span>
+<span class="fc" id="L27">        t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="fc" id="L28">        t.setAutoCreateRowSorter(false);</span>
+<span class="fc" id="L29">        t.setRowSorter(new TableRowSorter&lt;&gt;(modelo));</span>
+<span class="fc" id="L30">        t.setFillsViewportHeight(true);</span>
+<span class="fc" id="L31">        t.getTableHeader().setReorderingAllowed(false);</span>
+<span class="fc" id="L32">        t.setDefaultRenderer(LocalDate.class, new DefaultTableCellRenderer() {</span>
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void setValue(Object value) {
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">                super.setValue(value instanceof LocalDate d ? Datas.formatar(d) : value);</span>
+<span class="fc" id="L38">            }</span>
+        });
+<span class="fc" id="L40">        t.setDefaultRenderer(LocalDateTime.class, new DefaultTableCellRenderer() {</span>
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void setValue(Object value) {
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">                super.setValue(value instanceof LocalDateTime d ? DATA_HORA.format(d) : value);</span>
+<span class="fc" id="L46">            }</span>
+        });
+<span class="fc" id="L48">        return t;</span>
+    }
+
+    /** Linha selecionada (convertendo índice da visão para o modelo, por causa da ordenação). */
+    public static &lt;T&gt; Optional&lt;T&gt; selecionado(JTable tabela, ModeloTabela&lt;T&gt; modelo) {
+<span class="fc" id="L53">        int v = tabela.getSelectedRow();</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        return v &lt; 0 ? Optional.empty() : Optional.of(modelo.linha(tabela.convertRowIndexToModel(v)));</span>
+    }
+
+    public static void aoClicarDuasVezes(JTable tabela, Runnable acao) {
+<span class="fc" id="L58">        tabela.addMouseListener(new MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(MouseEvent e) {
+<span class="pc bpc" id="L61" title="3 of 4 branches missed.">                if (e.getClickCount() == 2 &amp;&amp; tabela.getSelectedRow() &gt;= 0) {</span>
+<span class="nc" id="L62">                    acao.run();</span>
+                }
+<span class="fc" id="L64">            }</span>
+        });
+<span class="fc" id="L66">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JdbcUsuarioRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repository.jdbc</a> &gt; <span class="el_source">JdbcUsuarioRepository.java</span></div><h1>JdbcUsuarioRepository.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repository.jdbc;
+
+import br.edu.prj.eventos.domain.FiltroUsuario;
+import br.edu.prj.eventos.domain.Perfil;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.repository.UsuarioRepository;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Implementação JDBC/SQLite de {@link UsuarioRepository}. */
+public final class JdbcUsuarioRepository implements UsuarioRepository {
+
+    private static final String COLUNAS = &quot;id, nome, login, senha_hash, perfil, ativo, criado_em&quot;;
+
+    private final Database db;
+
+<span class="fc" id="L23">    public JdbcUsuarioRepository(Database db) {</span>
+<span class="fc" id="L24">        this.db = db;</span>
+<span class="fc" id="L25">    }</span>
+
+    @Override
+    public Usuario salvar(Usuario u) {
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        return u.id() == null ? inserir(u) : atualizar(u);</span>
+    }
+
+    private Usuario inserir(Usuario u) {
+<span class="fc" id="L33">        String sql = &quot;INSERT INTO usuario (nome, login, senha_hash, perfil, ativo) VALUES (?, ?, ?, ?, ?)&quot;;</span>
+<span class="fc" id="L34">        long id = db.executar(conn -&gt; {</span>
+<span class="fc" id="L35">            try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {</span>
+<span class="fc" id="L36">                ps.setString(1, u.nome());</span>
+<span class="fc" id="L37">                ps.setString(2, u.login());</span>
+<span class="fc" id="L38">                ps.setString(3, u.senhaHash());</span>
+<span class="fc" id="L39">                ps.setString(4, u.perfil().name());</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">                ps.setInt(5, u.ativo() ? 1 : 0);</span>
+<span class="fc" id="L41">                ps.executeUpdate();</span>
+<span class="fc" id="L42">                return JdbcUtil.idGerado(ps);</span>
+            }
+        });
+<span class="fc" id="L45">        return buscarPorId(id).orElseThrow();</span>
+    }
+
+    private Usuario atualizar(Usuario u) {
+<span class="fc" id="L49">        String sql = &quot;UPDATE usuario SET nome = ?, login = ?, senha_hash = ?, perfil = ?, ativo = ? WHERE id = ?&quot;;</span>
+<span class="fc" id="L50">        db.executar(conn -&gt; {</span>
+<span class="fc" id="L51">            try (PreparedStatement ps = conn.prepareStatement(sql)) {</span>
+<span class="fc" id="L52">                ps.setString(1, u.nome());</span>
+<span class="fc" id="L53">                ps.setString(2, u.login());</span>
+<span class="fc" id="L54">                ps.setString(3, u.senhaHash());</span>
+<span class="fc" id="L55">                ps.setString(4, u.perfil().name());</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                ps.setInt(5, u.ativo() ? 1 : 0);</span>
+<span class="fc" id="L57">                ps.setLong(6, u.id());</span>
+<span class="fc" id="L58">                return ps.executeUpdate();</span>
+            }
+        });
+<span class="fc" id="L61">        return buscarPorId(u.id()).orElseThrow();</span>
+    }
+
+    @Override
+    public Optional&lt;Usuario&gt; buscarPorId(long id) {
+<span class="fc" id="L66">        return buscarUm(&quot;SELECT &quot; + COLUNAS + &quot; FROM usuario WHERE id = ?&quot;, id);</span>
+    }
+
+    @Override
+    public Optional&lt;Usuario&gt; buscarPorLogin(String login) {
+<span class="fc" id="L71">        return buscarUm(&quot;SELECT &quot; + COLUNAS + &quot; FROM usuario WHERE login = ? COLLATE NOCASE&quot;, login.trim());</span>
+    }
+
+    @Override
+    public List&lt;Usuario&gt; listar(FiltroUsuario filtro) {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        FiltroUsuario f = filtro == null ? FiltroUsuario.vazio() : filtro;</span>
+<span class="fc" id="L77">        StringBuilder sql = new StringBuilder(&quot;SELECT &quot; + COLUNAS + &quot; FROM usuario WHERE 1 = 1&quot;);</span>
+<span class="fc" id="L78">        List&lt;Object&gt; params = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (JdbcUtil.temTexto(f.nome())) {</span>
+<span class="fc" id="L80">            sql.append(&quot; AND nome LIKE ? ESCAPE '\\'&quot;);</span>
+<span class="fc" id="L81">            params.add(JdbcUtil.padraoContem(f.nome()));</span>
+        }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (JdbcUtil.temTexto(f.login())) {</span>
+<span class="fc" id="L84">            sql.append(&quot; AND login LIKE ? ESCAPE '\\'&quot;);</span>
+<span class="fc" id="L85">            params.add(JdbcUtil.padraoContem(f.login()));</span>
+        }
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (f.perfil() != null) {</span>
+<span class="fc" id="L88">            sql.append(&quot; AND perfil = ?&quot;);</span>
+<span class="fc" id="L89">            params.add(f.perfil().name());</span>
+        }
+<span class="fc" id="L91">        sql.append(&quot; ORDER BY nome COLLATE NOCASE&quot;);</span>
+<span class="fc" id="L92">        return listar(sql.toString(), params);</span>
+    }
+
+    @Override
+    public List&lt;Usuario&gt; listarAtivosPorPerfil(Perfil perfil) {
+<span class="fc" id="L97">        return listar(&quot;SELECT &quot; + COLUNAS + &quot; FROM usuario WHERE perfil = ? AND ativo = 1 ORDER BY nome COLLATE NOCASE&quot;,</span>
+<span class="fc" id="L98">                List.of(perfil.name()));</span>
+    }
+
+    @Override
+    public long contar() {
+<span class="fc" id="L103">        return contar(&quot;SELECT COUNT(*) FROM usuario&quot;, List.of());</span>
+    }
+
+    @Override
+    public long contarAdministradoresAtivos() {
+<span class="fc" id="L108">        return contar(&quot;SELECT COUNT(*) FROM usuario WHERE perfil = ? AND ativo = 1&quot;,</span>
+<span class="fc" id="L109">                List.of(Perfil.ADMINISTRADOR.name()));</span>
+    }
+
+    @Override
+    public boolean excluir(long id) {
+<span class="fc" id="L114">        return db.executar(conn -&gt; {</span>
+<span class="fc" id="L115">            try (PreparedStatement ps = conn.prepareStatement(&quot;DELETE FROM usuario WHERE id = ?&quot;)) {</span>
+<span class="fc" id="L116">                ps.setLong(1, id);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                return ps.executeUpdate() &gt; 0;</span>
+            }
+        });
+    }
+
+    private Optional&lt;Usuario&gt; buscarUm(String sql, Object parametro) {
+<span class="fc" id="L123">        List&lt;Usuario&gt; r = listar(sql, List.of(parametro));</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        return r.isEmpty() ? Optional.empty() : Optional.of(r.get(0));</span>
+    }
+
+    private List&lt;Usuario&gt; listar(String sql, List&lt;Object&gt; params) {
+<span class="fc" id="L128">        return db.executar(conn -&gt; {</span>
+<span class="fc" id="L129">            try (PreparedStatement ps = conn.prepareStatement(sql)) {</span>
+<span class="fc" id="L130">                JdbcUtil.vincular(ps, params);</span>
+<span class="fc" id="L131">                try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc" id="L132">                    List&lt;Usuario&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                    while (rs.next()) {</span>
+<span class="fc" id="L134">                        lista.add(mapear(rs));</span>
+                    }
+<span class="fc" id="L136">                    return lista;</span>
+                }
+            }
+        });
+    }
+
+    private long contar(String sql, List&lt;Object&gt; params) {
+<span class="fc" id="L143">        return db.executar(conn -&gt; {</span>
+<span class="fc" id="L144">            try (PreparedStatement ps = conn.prepareStatement(sql)) {</span>
+<span class="fc" id="L145">                JdbcUtil.vincular(ps, params);</span>
+<span class="fc" id="L146">                try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">                    return rs.next() ? rs.getLong(1) : 0L;</span>
+                }
+            }
+        });
+    }
+
+    private static Usuario mapear(ResultSet rs) throws SQLException {
+<span class="fc" id="L154">        return new Usuario(</span>
+<span class="fc" id="L155">                rs.getLong(&quot;id&quot;),</span>
+<span class="fc" id="L156">                rs.getString(&quot;nome&quot;),</span>
+<span class="fc" id="L157">                rs.getString(&quot;login&quot;),</span>
+<span class="fc" id="L158">                rs.getString(&quot;senha_hash&quot;),</span>
+<span class="fc" id="L159">                Perfil.valueOf(rs.getString(&quot;perfil&quot;)),</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">                rs.getInt(&quot;ativo&quot;) == 1,</span>
+<span class="fc" id="L161">                JdbcUtil.dataHora(rs, &quot;criado_em&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

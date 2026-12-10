@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.config</a> &gt; <span class="el_source">AppConfig.java</span></div><h1>AppConfig.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.config;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/**
+ * Configuração da aplicação. O diretório de dados é resolvido, nesta ordem, por:
+ * propriedade de sistema {@code eventos.dataDir}, variável de ambiente {@code EVENTOS_DATA_DIR}
+ * e, por padrão, {@code ~/.gerenciador-eventos}. Assim, a aplicação instalada não depende de
+ * caminhos da máquina de desenvolvimento.
+ */
+public final class AppConfig {
+
+    public static final String PROP_DATA_DIR = &quot;eventos.dataDir&quot;;
+    public static final String ENV_DATA_DIR = &quot;EVENTOS_DATA_DIR&quot;;
+    public static final String PROP_DEMO = &quot;eventos.demo&quot;;
+    private static final String NOME_BANCO = &quot;eventos.db&quot;;
+
+    private final Path diretorioDados;
+    private final boolean carregarDadosDemo;
+    private final Properties info;
+
+<span class="fc" id="L27">    public AppConfig(Path diretorioDados, boolean carregarDadosDemo) {</span>
+<span class="fc" id="L28">        this.diretorioDados = diretorioDados.toAbsolutePath().normalize();</span>
+<span class="fc" id="L29">        this.carregarDadosDemo = carregarDadosDemo;</span>
+<span class="fc" id="L30">        this.info = carregarInfo();</span>
+<span class="fc" id="L31">    }</span>
+
+    /** Resolve a configuração a partir do ambiente (propriedades de sistema e variáveis). */
+    public static AppConfig doAmbiente() {
+<span class="nc" id="L35">        String dir = System.getProperty(PROP_DATA_DIR);</span>
+<span class="nc bnc" id="L36" title="All 4 branches missed.">        if (dir == null || dir.isBlank()) {</span>
+<span class="nc" id="L37">            dir = System.getenv(ENV_DATA_DIR);</span>
+        }
+<span class="nc bnc" id="L39" title="All 4 branches missed.">        Path base = (dir == null || dir.isBlank())</span>
+<span class="nc" id="L40">                ? Path.of(System.getProperty(&quot;user.home&quot;), &quot;.gerenciador-eventos&quot;)</span>
+<span class="nc" id="L41">                : Path.of(dir);</span>
+<span class="nc" id="L42">        boolean demo = Boolean.parseBoolean(System.getProperty(PROP_DEMO, &quot;true&quot;));</span>
+<span class="nc" id="L43">        return new AppConfig(base, demo);</span>
+    }
+
+    public Path diretorioDados() {
+<span class="fc" id="L47">        return diretorioDados;</span>
+    }
+
+    public Path arquivoBanco() {
+<span class="fc" id="L51">        return diretorioDados.resolve(NOME_BANCO);</span>
+    }
+
+    public Path diretorioLogs() {
+<span class="fc" id="L55">        return diretorioDados.resolve(&quot;logs&quot;);</span>
+    }
+
+    /** Diretório administrado pela aplicação para arquivos temporários de reprodução de vídeo. */
+    public Path diretorioTemporario() {
+<span class="fc" id="L60">        return diretorioDados.resolve(&quot;tmp&quot;);</span>
+    }
+
+    public boolean carregarDadosDemo() {
+<span class="fc" id="L64">        return carregarDadosDemo;</span>
+    }
+
+    public String jdbcUrl() {
+<span class="fc" id="L68">        return &quot;jdbc:sqlite:&quot; + arquivoBanco();</span>
+    }
+
+    public String nomeAplicacao() {
+<span class="fc" id="L72">        return info.getProperty(&quot;app.nome&quot;, &quot;Gerenciador de Eventos&quot;);</span>
+    }
+
+    public String versao() {
+<span class="fc" id="L76">        return info.getProperty(&quot;app.versao&quot;, &quot;dev&quot;);</span>
+    }
+
+    public Properties informacoes() {
+<span class="fc" id="L80">        Properties copia = new Properties();</span>
+<span class="fc" id="L81">        copia.putAll(info);</span>
+<span class="fc" id="L82">        return copia;</span>
+    }
+
+    /** Cria os diretórios necessários com permissões restritas quando o SO permitir. */
+    public void prepararDiretorios() {
+        try {
+<span class="fc" id="L88">            Files.createDirectories(diretorioDados);</span>
+<span class="fc" id="L89">            Files.createDirectories(diretorioLogs());</span>
+<span class="fc" id="L90">            Files.createDirectories(diretorioTemporario());</span>
+<span class="nc" id="L91">        } catch (IOException e) {</span>
+<span class="nc" id="L92">            throw new UncheckedIOException(&quot;Não foi possível criar o diretório de dados: &quot; + diretorioDados, e);</span>
+<span class="fc" id="L93">        }</span>
+<span class="fc" id="L94">    }</span>
+
+    private static Properties carregarInfo() {
+<span class="fc" id="L97">        Properties p = new Properties();</span>
+<span class="fc" id="L98">        InputStream in = AppConfig.class.getResourceAsStream(&quot;/app.properties&quot;);</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (in == null) {</span>
+<span class="nc" id="L100">            return p;</span>
+        }
+<span class="fc" id="L102">        try (java.io.Reader leitor = new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L103">            p.load(leitor);</span>
+<span class="nc" id="L104">        } catch (IOException e) {</span>
+<span class="nc" id="L105">            throw new UncheckedIOException(e);</span>
+<span class="fc" id="L106">        }</span>
+<span class="fc" id="L107">        return p;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

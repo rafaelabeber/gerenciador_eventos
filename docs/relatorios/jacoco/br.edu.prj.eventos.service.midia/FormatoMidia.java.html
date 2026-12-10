@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FormatoMidia.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.service.midia</a> &gt; <span class="el_source">FormatoMidia.java</span></div><h1>FormatoMidia.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.service.midia;
+
+import br.edu.prj.eventos.domain.TipoMidia;
+
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * Formatos de mídia aceitos. Além da extensão, o conteúdo é conferido pela assinatura
+ * (magic bytes), impedindo que arquivos arbitrários sejam aceitos apenas por renomeação.
+ */
+<span class="fc" id="L15">public enum FormatoMidia {</span>
+<span class="fc" id="L16">    PNG(TipoMidia.IMAGEM, &quot;image/png&quot;, Set.of(&quot;png&quot;)),</span>
+<span class="fc" id="L17">    JPEG(TipoMidia.IMAGEM, &quot;image/jpeg&quot;, Set.of(&quot;jpg&quot;, &quot;jpeg&quot;)),</span>
+<span class="fc" id="L18">    GIF(TipoMidia.IMAGEM, &quot;image/gif&quot;, Set.of(&quot;gif&quot;)),</span>
+<span class="fc" id="L19">    BMP(TipoMidia.IMAGEM, &quot;image/bmp&quot;, Set.of(&quot;bmp&quot;)),</span>
+<span class="fc" id="L20">    MP4(TipoMidia.VIDEO, &quot;video/mp4&quot;, Set.of(&quot;mp4&quot;, &quot;m4v&quot;)),</span>
+<span class="fc" id="L21">    MOV(TipoMidia.VIDEO, &quot;video/quicktime&quot;, Set.of(&quot;mov&quot;)),</span>
+<span class="fc" id="L22">    WEBM(TipoMidia.VIDEO, &quot;video/webm&quot;, Set.of(&quot;webm&quot;)),</span>
+<span class="fc" id="L23">    MKV(TipoMidia.VIDEO, &quot;video/x-matroska&quot;, Set.of(&quot;mkv&quot;)),</span>
+<span class="fc" id="L24">    AVI(TipoMidia.VIDEO, &quot;video/x-msvideo&quot;, Set.of(&quot;avi&quot;));</span>
+
+    /** Limite de tamanho por imagem. */
+    public static final long LIMITE_IMAGEM_BYTES = 10L * 1024 * 1024;
+    /** Limite de tamanho por vídeo. */
+    public static final long LIMITE_VIDEO_BYTES = 50L * 1024 * 1024;
+
+    private final TipoMidia tipo;
+    private final String mimeType;
+    private final Set&lt;String&gt; extensoes;
+
+<span class="fc" id="L35">    FormatoMidia(TipoMidia tipo, String mimeType, Set&lt;String&gt; extensoes) {</span>
+<span class="fc" id="L36">        this.tipo = tipo;</span>
+<span class="fc" id="L37">        this.mimeType = mimeType;</span>
+<span class="fc" id="L38">        this.extensoes = extensoes;</span>
+<span class="fc" id="L39">    }</span>
+
+    public TipoMidia tipo() {
+<span class="fc" id="L42">        return tipo;</span>
+    }
+
+    public String mimeType() {
+<span class="fc" id="L46">        return mimeType;</span>
+    }
+
+    public long limiteBytes() {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        return tipo == TipoMidia.IMAGEM ? LIMITE_IMAGEM_BYTES : LIMITE_VIDEO_BYTES;</span>
+    }
+
+    /** Extensão canônica (primeira em ordem alfabética), usada em arquivos temporários. */
+    public String extensaoPadrao() {
+<span class="fc" id="L55">        return extensoes.stream().sorted().findFirst().orElseThrow();</span>
+    }
+
+    public static Optional&lt;FormatoMidia&gt; porExtensao(String nomeArquivo) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (nomeArquivo == null) {</span>
+<span class="fc" id="L60">            return Optional.empty();</span>
+        }
+<span class="fc" id="L62">        int ponto = nomeArquivo.lastIndexOf('.');</span>
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        if (ponto &lt; 0 || ponto == nomeArquivo.length() - 1) {</span>
+<span class="fc" id="L64">            return Optional.empty();</span>
+        }
+<span class="fc" id="L66">        String ext = nomeArquivo.substring(ponto + 1).toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L67">        return Arrays.stream(values()).filter(f -&gt; f.extensoes.contains(ext)).findFirst();</span>
+    }
+
+    public static Optional&lt;FormatoMidia&gt; porMimeType(String mime) {
+<span class="fc" id="L71">        return Arrays.stream(values()).filter(f -&gt; f.mimeType.equalsIgnoreCase(mime)).findFirst();</span>
+    }
+
+    /** Lista de extensões aceitas para um tipo, para filtros do seletor de arquivos e mensagens. */
+    public static String[] extensoesDe(TipoMidia tipo) {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        return Arrays.stream(values()).filter(f -&gt; f.tipo == tipo)</span>
+<span class="fc" id="L77">                .flatMap(f -&gt; f.extensoes.stream()).sorted().toArray(String[]::new);</span>
+    }
+
+    public static String descricaoFormatosAceitos() {
+<span class="fc" id="L81">        return &quot;Imagens: &quot; + String.join(&quot;, &quot;, extensoesDe(TipoMidia.IMAGEM))</span>
+                + &quot; (até &quot; + LIMITE_IMAGEM_BYTES / (1024 * 1024) + &quot; MB). Vídeos: &quot;
+<span class="fc" id="L83">                + String.join(&quot;, &quot;, extensoesDe(TipoMidia.VIDEO))</span>
+                + &quot; (até &quot; + LIMITE_VIDEO_BYTES / (1024 * 1024) + &quot; MB).&quot;;
+    }
+
+    /** Confere se o conteúdo possui a assinatura binária esperada para o formato. */
+    public boolean assinaturaConfere(byte[] c) {
+<span class="fc bfc" id="L89" title="All 7 branches covered.">        return switch (this) {</span>
+<span class="fc" id="L90">            case PNG -&gt; comecaCom(c, 0, 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A);</span>
+<span class="fc" id="L91">            case JPEG -&gt; comecaCom(c, 0, 0xFF, 0xD8, 0xFF);</span>
+<span class="fc" id="L92">            case GIF -&gt; comecaCom(c, 0, 'G', 'I', 'F', '8');</span>
+<span class="fc" id="L93">            case BMP -&gt; comecaCom(c, 0, 'B', 'M');</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            case MP4, MOV -&gt; comecaCom(c, 4, 'f', 't', 'y', 'p')</span>
+<span class="pc bpc" id="L95" title="1 of 4 branches missed.">                    || comecaCom(c, 4, 'm', 'o', 'o', 'v') || comecaCom(c, 4, 'm', 'd', 'a', 't')</span>
+<span class="pc bpc" id="L96" title="2 of 4 branches missed.">                    || comecaCom(c, 4, 'w', 'i', 'd', 'e') || comecaCom(c, 4, 'f', 'r', 'e', 'e');</span>
+<span class="fc" id="L97">            case WEBM, MKV -&gt; comecaCom(c, 0, 0x1A, 0x45, 0xDF, 0xA3);</span>
+<span class="pc bpc" id="L98" title="1 of 4 branches missed.">            case AVI -&gt; comecaCom(c, 0, 'R', 'I', 'F', 'F') &amp;&amp; comecaCom(c, 8, 'A', 'V', 'I', ' ');</span>
+        };
+    }
+
+    private static boolean comecaCom(byte[] c, int deslocamento, int... esperado) {
+<span class="fc bfc" id="L103" title="All 4 branches covered.">        if (c == null || c.length &lt; deslocamento + esperado.length) {</span>
+<span class="fc" id="L104">            return false;</span>
+        }
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        for (int i = 0; i &lt; esperado.length; i++) {</span>
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if ((c[deslocamento + i] &amp; 0xFF) != esperado[i]) {</span>
+<span class="fc" id="L108">                return false;</span>
+            }
+        }
+<span class="fc" id="L111">        return true;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L116">        return name() + &quot; &quot; + extensoes.stream().sorted().collect(Collectors.joining(&quot;/&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

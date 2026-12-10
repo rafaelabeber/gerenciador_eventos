@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.controller</a> &gt; <span class="el_source">UsuarioController.java</span></div><h1>UsuarioController.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.controller;
+
+import br.edu.prj.eventos.domain.FiltroUsuario;
+import br.edu.prj.eventos.domain.Perfil;
+import br.edu.prj.eventos.domain.Usuario;
+import br.edu.prj.eventos.service.UsuarioService;
+import br.edu.prj.eventos.service.exception.ValidacaoException;
+import br.edu.prj.eventos.service.security.PasswordHasher;
+
+import java.util.Arrays;
+import java.util.List;
+
+/** Ações da tela de usuários (administrador). */
+public final class UsuarioController {
+
+    private final UsuarioService service;
+
+<span class="fc" id="L18">    public UsuarioController(UsuarioService service) {</span>
+<span class="fc" id="L19">        this.service = service;</span>
+<span class="fc" id="L20">    }</span>
+
+    public Resultado&lt;List&lt;Usuario&gt;&gt; listar(String nome, String login, Perfil perfil) {
+<span class="fc" id="L23">        return Acao.executar(() -&gt; service.listar(new FiltroUsuario(nome, login, perfil)));</span>
+    }
+
+    public Resultado&lt;Usuario&gt; buscar(long id) {
+<span class="fc" id="L27">        return Acao.executar(() -&gt; service.buscar(id));</span>
+    }
+
+    /** Cria (id nulo, senha obrigatória) ou atualiza um usuário. */
+    public Resultado&lt;Usuario&gt; salvar(Long id, String nome, String login, Perfil perfil,
+                                     char[] senha, char[] confirmacao) {
+        try {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            if (id == null) {</span>
+<span class="fc" id="L35">                return Acao.executar(() -&gt; {</span>
+<span class="fc" id="L36">                    conferirConfirmacao(senha, confirmacao);</span>
+<span class="fc" id="L37">                    return service.criar(nome, login, senha, perfil);</span>
+                }, &quot;Usuário cadastrado com sucesso.&quot;);
+            }
+<span class="fc" id="L40">            return Acao.executar(() -&gt; service.atualizar(id, nome, login, perfil), &quot;Usuário atualizado com sucesso.&quot;);</span>
+        } finally {
+<span class="fc" id="L42">            PasswordHasher.limpar(senha);</span>
+<span class="fc" id="L43">            PasswordHasher.limpar(confirmacao);</span>
+        }
+    }
+
+    public Resultado&lt;Usuario&gt; definirAtivo(long id, boolean ativo) {
+<span class="fc" id="L48">        return Acao.executar(() -&gt; service.definirAtivo(id, ativo),</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">                ativo ? &quot;Conta ativada.&quot; : &quot;Conta desativada.&quot;);</span>
+    }
+
+    public Resultado&lt;Void&gt; redefinirSenha(long id, char[] senha, char[] confirmacao) {
+        try {
+<span class="fc" id="L54">            return Acao.executar(() -&gt; {</span>
+<span class="fc" id="L55">                conferirConfirmacao(senha, confirmacao);</span>
+<span class="fc" id="L56">                service.redefinirSenha(id, senha);</span>
+<span class="fc" id="L57">            }, &quot;Senha redefinida com sucesso.&quot;);</span>
+        } finally {
+<span class="fc" id="L59">            PasswordHasher.limpar(senha);</span>
+<span class="fc" id="L60">            PasswordHasher.limpar(confirmacao);</span>
+        }
+    }
+
+    public Resultado&lt;Void&gt; excluir(long id) {
+<span class="fc" id="L65">        return Acao.executar(() -&gt; service.excluir(id), &quot;Usuário excluído.&quot;);</span>
+    }
+
+    private static void conferirConfirmacao(char[] senha, char[] confirmacao) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (!Arrays.equals(senha, confirmacao)) {</span>
+<span class="fc" id="L70">            throw new ValidacaoException(&quot;A confirmação não corresponde à senha.&quot;);</span>
+        }
+<span class="fc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
