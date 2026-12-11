@@ -31,15 +31,40 @@ Testes: JUnit 6 (Jupiter), Mockito, AssertJ, AssertJ Swing, JaCoCo. Auditoria: S
 
 ## 2. Compilar e executar
 
+Só é preciso ter o **JDK 17 ou mais novo** instalado. O Maven **não** precisa ser instalado: o projeto traz o
+Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven sozinho na primeira vez (precisa de internet).
+
+### Windows (passo a passo)
+1. Instale o JDK 21 (por exemplo, Eclipse Temurin em https://adoptium.net), marcando a opção
+   **"Set JAVA_HOME variable"** durante a instalação.
+2. Abra um **novo** Prompt de Comando e confira: `java -version` (deve mostrar 17 ou mais).
+3. Baixe o código: no GitHub, branch `claude/charming-dijkstra-hl6dtm` → **Code → Download ZIP** e extraia
+   (ou `git clone -b claude/charming-dijkstra-hl6dtm https://github.com/rafaelabeber/gerenciador_eventos.git`).
+4. Entre na pasta extraída (a que contém `pom.xml`): `cd caminho\da\pasta\gerenciador_eventos`
+5. Compile: `mvnw.cmd -B package -DskipTests`  → deve terminar com **BUILD SUCCESS**.
+6. Execute: `java -jar target\app\gerenciador-eventos.jar`
+
+### Linux / macOS
 ```bash
-mvn -B package -DskipTests
+./mvnw -B package -DskipTests
 ```
 
 ```bash
 java -jar target/app/gerenciador-eventos.jar
 ```
 
-Ou, sem gerar o JAR: `mvn -B compile exec:java`.
+Com o Maven já instalado, `mvn` funciona no lugar de `mvnw`. Sem gerar o JAR: `./mvnw -B compile exec:java`.
+
+### Problemas comuns
+| Mensagem | Causa e solução |
+|---|---|
+| `'java' não é reconhecido...` | JDK não instalado ou fora do PATH: reinstale marcando "Add to PATH" / "Set JAVA_HOME" e abra um novo terminal. |
+| `JAVA_HOME not found` / `JAVA_HOME is set to an invalid directory` | Defina `JAVA_HOME` apontando para a pasta do JDK (ex.: `C:\Program Files\Eclipse Adoptium\jdk-21...`). |
+| `'mvn' não é reconhecido...` | Use `mvnw.cmd` (Windows) ou `./mvnw` (Linux/macOS) em vez de `mvn`. |
+| `release version 17 not supported` / `Detected JDK version ... is not in the allowed range` | O JDK é antigo (ex.: 8 ou 11): instale o 17+ e confira `java -version` e `JAVA_HOME`. |
+| `The goal you specified requires a project... no POM` | O terminal não está na pasta que contém `pom.xml`. |
+| Erro de download (`Could not transfer artifact`) | Sem internet ou bloqueado por proxy/rede da instituição: tente outra rede. |
+| Falha em testes ao rodar sem `-DskipTests` | Rode com `-DskipTests` para só compilar; os testes estão descritos na seção 5. |
 
 Na primeira execução o banco é criado em `~/.gerenciador-eventos/eventos.db` e **populado com dados de
 demonstração** (usuários, eventos, imagens, vídeo e compartilhamentos). Opções:
