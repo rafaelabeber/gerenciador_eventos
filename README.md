@@ -3,7 +3,32 @@
 Aplicação **desktop em Java** (Swing + FlatLaf) com banco **SQLite** para cadastrar, organizar, consultar e
 compartilhar eventos com imagens e vídeos. Trabalho da disciplina PRJ — Projeto de Sistemas.
 
-![Tela de login](docs/img/00-instalador-deb-login.png)
+## ▶️ Veja funcionando: vídeo de demonstração
+
+**O sistema foi executado de verdade e gravado.** Clique na imagem para assistir ao vídeo (80 s):
+
+[![Clique para assistir ao vídeo de demonstração](docs/evidencias/demonstracao-capa.png)](docs/evidencias/demonstracao.mp4)
+
+No vídeo, com os usuários de demonstração:
+1. o **administrador** gerencia os usuários e abre a tela *Sobre*;
+2. a **autora (Ana)** abre as fotos e o vídeo de um evento, cria um evento novo e o **compartilha** com a Carla;
+3. a **visualizadora (Carla)** vê o evento compartilhado e seus detalhes;
+4. o **outro visualizador (Diego)**, sem permissão, **não** vê o evento;
+5. a autora **revoga** o acesso e o evento some para a Carla.
+
+| Quer ver… | Onde |
+|---|---|
+| 🎬 Vídeo + **13 capturas de todas as telas**, com explicação de cada uma | [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md) |
+| 👥 **Personas** (usuários de exemplo): quem é cada um, login/senha, o que pode ver | [`docs/PERSONAS.md`](docs/PERSONAS.md) |
+| ✅ Resultado dos **197 testes** (0 falhas) e cobertura de 85,6% | [`docs/TESTES.md`](docs/TESTES.md) |
+| 🔒 Auditoria de segurança | [`docs/AUDITORIA_SEGURANCA.md`](docs/AUDITORIA_SEGURANCA.md) |
+| 📦 Exemplos de imagens, vídeo e arquivos de exportação | [`exemplos/`](exemplos) |
+
+**Para testar você mesmo:** compile e execute (seção [2](#2-compilar-e-executar)) e entre com
+`admin` / `Admin@123`, `autor` / `Autor@123` ou `visualizador` / `Visual@123` — o banco já vem com eventos,
+fotos, vídeo e compartilhamentos de exemplo.
+
+---
 
 | Perfil | Pode |
 |---|---|
@@ -38,8 +63,8 @@ Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven sozinho na primeira vez (
 1. Instale o JDK 21 (por exemplo, Eclipse Temurin em https://adoptium.net), marcando a opção
    **"Set JAVA_HOME variable"** durante a instalação.
 2. Abra um **novo** Prompt de Comando e confira: `java -version` (deve mostrar 17 ou mais).
-3. Baixe o código: no GitHub, branch `claude/charming-dijkstra-hl6dtm` → **Code → Download ZIP** e extraia
-   (ou `git clone -b claude/charming-dijkstra-hl6dtm https://github.com/rafaelabeber/gerenciador_eventos.git`).
+3. Baixe o código: no GitHub, **Code → Download ZIP** e extraia
+   (ou `git clone https://github.com/rafaelabeber/gerenciador_eventos.git`).
 4. Entre na pasta extraída (a que contém `pom.xml`): `cd caminho\da\pasta\gerenciador_eventos`
 5. Compile: `mvnw.cmd -B package -DskipTests`  → deve terminar com **BUILD SUCCESS**.
 6. Execute: `java -jar target\app\gerenciador-eventos.jar`
@@ -79,6 +104,8 @@ Scripts SQL de criação: [`src/main/resources/db/schema.sql`](src/main/resource
 de demonstração: [`DadosIniciais`](src/main/java/br/edu/prj/eventos/config/DadosIniciais.java).
 
 ### Credenciais de teste (fictícias, somente para demonstração)
+
+Perfis detalhados como personas em [`docs/PERSONAS.md`](docs/PERSONAS.md).
 
 | Perfil | Login | Senha | Observação |
 |---|---|---|---|
@@ -178,6 +205,8 @@ versão portátil `.zip`. Baixe em *Actions* → execução mais recente → *Ar
 | [`docs/AUDITORIA_SEGURANCA.md`](docs/AUDITORIA_SEGURANCA.md) | Auditoria (confirmado / suspeito / sem problema) e como cada conclusão foi obtida |
 | [`docs/USO_DE_IA.md`](docs/USO_DE_IA.md) | Registro do uso de agente de IA: ferramentas, tarefas delegadas, prompts, decisões |
 | [`CLAUDE.md`](CLAUDE.md) e [`.claude/`](.claude) | Harness do agente e skills (testes, cobertura, auditoria, caixa-preta, instalador) |
+| [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md) | **Vídeo e capturas do sistema funcionando** (roteiro completo de compartilhamento e revogação) |
+| [`docs/PERSONAS.md`](docs/PERSONAS.md) | Personas de demonstração: quem é cada usuário, o que vê e que cenário demonstra |
 | [`docs/img/`](docs/img) | Capturas de tela das telas (geradas pelo teste E2E) |
 
 ## 8. Estrutura
