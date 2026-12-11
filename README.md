@@ -1,232 +1,154 @@
 # Gerenciador de Eventos
 
-Aplicação **desktop em Java** (Swing + FlatLaf) com banco **SQLite** para cadastrar, organizar, consultar e
-compartilhar eventos com imagens e vídeos. Trabalho da disciplina PRJ — Projeto de Sistemas.
+Trabalho de PRJ — Projeto de Sistemas
+Integrante: Rafaela Beber Coelho
 
-## ▶️ Veja funcionando: vídeo de demonstração
+Aplicação desktop em Java (Swing) com banco SQLite para cadastrar, consultar e compartilhar
+eventos com imagens e vídeos. Construída com Maven, em camadas (entities, repositories,
+services, controllers, views), desenvolvida com o agente de programação Claude Code.
 
-**O sistema foi executado de verdade e gravado.** Clique na imagem para assistir ao vídeo (80 s):
 
-[![Clique para assistir ao vídeo de demonstração](docs/evidencias/demonstracao-capa.png)](docs/evidencias/demonstracao.mp4)
+## 1. Como compilar e executar
 
-No vídeo, com os usuários de demonstração:
-1. o **administrador** gerencia os usuários e abre a tela *Sobre*;
-2. a **autora (Ana)** abre as fotos e o vídeo de um evento, cria um evento novo e o **compartilha** com a Carla;
-3. a **visualizadora (Carla)** vê o evento compartilhado e seus detalhes;
-4. o **outro visualizador (Diego)**, sem permissão, **não** vê o evento;
-5. a autora **revoga** o acesso e o evento some para a Carla.
+Requisito único: Java (JDK) 17 ou mais novo.
+Não é preciso instalar o Maven: o projeto traz o Maven Wrapper (mvnw), que o baixa
+automaticamente na primeira vez (requer internet).
 
-| Quer ver… | Onde |
-|---|---|
-| 🎬 Vídeo + **13 capturas de todas as telas**, com explicação de cada uma | [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md) |
-| 👥 **Personas** (usuários de exemplo): quem é cada um, login/senha, o que pode ver | [`docs/PERSONAS.md`](docs/PERSONAS.md) |
-| ✅ Resultado dos **197 testes** (0 falhas) e cobertura de 85,6% | [`docs/TESTES.md`](docs/TESTES.md) |
-| 🔒 Auditoria de segurança | [`docs/AUDITORIA_SEGURANCA.md`](docs/AUDITORIA_SEGURANCA.md) |
-| 📦 Exemplos de imagens, vídeo e arquivos de exportação | [`exemplos/`](exemplos) |
+### Windows
 
-**Para testar você mesmo:** compile e execute (seção [2](#2-compilar-e-executar)) e entre com
-`admin` / `Admin@123`, `autor` / `Autor@123` ou `visualizador` / `Visual@123` — o banco já vem com eventos,
-fotos, vídeo e compartilhamentos de exemplo.
+1. Instale o JDK 21 (por exemplo, Temurin: https://adoptium.net).
+   Durante a instalação, ative "Set JAVA_HOME variable" e "Add to PATH".
 
----
+2. Extraia o .zip do trabalho e abra a pasta que contém o arquivo pom.xml.
 
-| Perfil | Pode |
-|---|---|
-| **Administrador** | Cadastrar, editar, desativar/ativar, excluir e listar usuários (filtros por nome, login e perfil); definir perfis; redefinir senhas. **Não** vê o conteúdo privado dos eventos. |
-| **Autor** | CRUD dos **próprios** eventos; filtros e ordenação; adicionar/ver/remover imagens e vídeos; compartilhar com visualizadores, ver quem tem acesso e revogar; exportar/importar seus eventos. |
-| **Visualizador** | Listar e filtrar **apenas** eventos compartilhados com ele; abrir detalhes; ver imagens ampliadas e reproduzir vídeos. |
+3. Na barra de endereço do Explorador de Arquivos, digite cmd e tecle Enter.
+   Abre um Prompt de Comando já nessa pasta.
 
-As permissões são verificadas na **camada de serviço** (não só escondendo botões): uma chamada direta a um
-serviço sem permissão é recusada (ver `SegurancaIT` e `RequisitosCaixaPretaIT`).
+4. Compile (na primeira vez leva alguns minutos; deve terminar com BUILD SUCCESS):
 
----
+       mvnw.cmd -B package -DskipTests
 
-## 1. Requisitos
+5. Execute:
 
-| Item | Versão |
-|---|---|
-| JDK | 17 ou superior (testado com 21) |
-| Maven | 3.8 ou superior (testado com 3.9.11) |
-| Sistema | Windows, Linux ou macOS com interface gráfica |
-| Opcional (testes E2E em servidor sem tela) | `xvfb` (`xvfb-run`) |
-| Opcional (instalador) | `jpackage` (vem no JDK); `fakeroot` p/ `.deb`; WiX 3 p/ `.msi`/`.exe` |
-
-Dependências (baixadas pelo Maven): `sqlite-jdbc`, `flatlaf`/`flatlaf-extras`, `gson`, `slf4j`+`logback`.
-Testes: JUnit 6 (Jupiter), Mockito, AssertJ, AssertJ Swing, JaCoCo. Auditoria: SpotBugs + FindSecBugs, OWASP Dependency-Check.
-
-## 2. Compilar e executar
-
-Só é preciso ter o **JDK 17 ou mais novo** instalado. O Maven **não** precisa ser instalado: o projeto traz o
-Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven sozinho na primeira vez (precisa de internet).
-
-### Windows (passo a passo)
-1. Instale o JDK 21 (por exemplo, Eclipse Temurin em https://adoptium.net), marcando a opção
-   **"Set JAVA_HOME variable"** durante a instalação.
-2. Abra um **novo** Prompt de Comando e confira: `java -version` (deve mostrar 17 ou mais).
-3. Baixe o código: no GitHub, **Code → Download ZIP** e extraia
-   (ou `git clone https://github.com/rafaelabeber/gerenciador_eventos.git`).
-4. Entre na pasta extraída (a que contém `pom.xml`): `cd caminho\da\pasta\gerenciador_eventos`
-5. Compile: `mvnw.cmd -B package -DskipTests`  → deve terminar com **BUILD SUCCESS**.
-6. Execute: `java -jar target\app\gerenciador-eventos.jar`
+       java -jar target\app\gerenciador-eventos.jar
 
 ### Linux / macOS
-```bash
-./mvnw -B package -DskipTests
-```
 
-```bash
-java -jar target/app/gerenciador-eventos.jar
-```
+    ./mvnw -B package -DskipTests
+    java -jar target/app/gerenciador-eventos.jar
 
-Com o Maven já instalado, `mvn` funciona no lugar de `mvnw`. Sem gerar o JAR: `./mvnw -B compile exec:java`.
+### Observações
 
-### Problemas comuns
-| Mensagem | Causa e solução |
-|---|---|
-| `'java' não é reconhecido...` | JDK não instalado ou fora do PATH: reinstale marcando "Add to PATH" / "Set JAVA_HOME" e abra um novo terminal. |
-| `JAVA_HOME not found` / `JAVA_HOME is set to an invalid directory` | Defina `JAVA_HOME` apontando para a pasta do JDK (ex.: `C:\Program Files\Eclipse Adoptium\jdk-21...`). |
-| `'mvn' não é reconhecido...` | Use `mvnw.cmd` (Windows) ou `./mvnw` (Linux/macOS) em vez de `mvn`. |
-| `release version 17 not supported` / `Detected JDK version ... is not in the allowed range` | O JDK é antigo (ex.: 8 ou 11): instale o 17+ e confira `java -version` e `JAVA_HOME`. |
-| `The goal you specified requires a project... no POM` | O terminal não está na pasta que contém `pom.xml`. |
-| Erro de download (`Could not transfer artifact`) | Sem internet ou bloqueado por proxy/rede da instituição: tente outra rede. |
-| Falha em testes ao rodar sem `-DskipTests` | Rode com `-DskipTests` para só compilar; os testes estão descritos na seção 5. |
+- Na primeira execução o banco é criado em ~/.gerenciador-eventos/eventos.db
+  (no Windows: C:\Users\<usuário>\.gerenciador-eventos\) já com dados de exemplo:
+  usuários, eventos, imagens, vídeo e compartilhamentos.
+- Para recomeçar do zero: feche o programa e apague o arquivo eventos.db.
+- Script de criação do banco: src/main/resources/db/schema.sql
+- Erro "'java' não é reconhecido": o JDK não está no PATH; reinstale com as opções do passo 1
+  e abra um novo Prompt de Comando.
 
-Na primeira execução o banco é criado em `~/.gerenciador-eventos/eventos.db` e **populado com dados de
-demonstração** (usuários, eventos, imagens, vídeo e compartilhamentos). Opções:
 
-| Opção | Efeito |
-|---|---|
-| `-Deventos.dataDir=/caminho` ou variável `EVENTOS_DATA_DIR` | Outro diretório de dados (banco, `logs/`, `tmp/`) |
-| `-Deventos.demo=false` | Não carrega dados de demonstração (cria só o administrador) |
+## 2. Usuários de teste
 
-Para recomeçar do zero, feche a aplicação e apague `~/.gerenciador-eventos/eventos.db`.
-Scripts SQL de criação: [`src/main/resources/db/schema.sql`](src/main/resources/db/schema.sql); carga
-de demonstração: [`DadosIniciais`](src/main/java/br/edu/prj/eventos/config/DadosIniciais.java).
+Senhas fictícias, apenas para demonstração.
 
-### Credenciais de teste (fictícias, somente para demonstração)
+    Perfil          Login           Senha        Situação no banco de exemplo
+    -------------   -------------   ----------   ---------------------------------------------
+    Administrador   admin           Admin@123
+    Autor           autor           Autor@123    Ana: 3 eventos (2 compartilhados, 1 privado)
+    Autor           autor2          Autor@123    Bruno: 1 evento compartilhado com o Diego
+    Visualizador    visualizador    Visual@123   Carla: vê "Viagem à praia" e "Formatura"
+    Visualizador    visualizador2   Visual@123   Diego: NÃO vê "Viagem à praia"
+    Visualizador    inativo         Visual@123   Conta desativada (login recusado)
 
-Perfis detalhados como personas em [`docs/PERSONAS.md`](docs/PERSONAS.md).
+Para trocar de usuário, use o botão Sair. Descrição completa: docs/PERSONAS.md
 
-| Perfil | Login | Senha | Observação |
-|---|---|---|---|
-| Administrador | `admin` | `Admin@123` | |
-| Autor | `autor` | `Autor@123` | Ana — 3 eventos com mídias, 2 compartilhados |
-| Autor | `autor2` | `Autor@123` | Bruno — 1 evento compartilhado com Diego |
-| Visualizador | `visualizador` | `Visual@123` | Carla — vê "Viagem à praia" e "Formatura" |
-| Visualizador | `visualizador2` | `Visual@123` | Diego — vê "Formatura" e "Corrida de rua"; **não** vê "Viagem à praia" |
-| Visualizador (inativo) | `inativo` | `Visual@123` | Conta desativada: login recusado |
 
-> Altere essas senhas em uso real (menu **Conta → Minha conta**). Nenhuma credencial real, token ou segredo
-> está no repositório (verificado por `scripts/verificar-segredos.sh`).
+## 3. Perfis e funcionalidades
 
-### Roteiro sugerido de verificação (mesmo roteiro do professor)
-1. Entre como `admin` → aba **Usuários**: crie, edite, filtre, desative e redefina senha.
-2. Saia (**Sair**) e entre como `autor` → **Novo evento** → **Mídias** → adicione imagens/vídeos
-   (há exemplos em [`exemplos/midias/`](exemplos/midias)).
-3. **Compartilhar** com `visualizador` (não com `visualizador2`).
-4. Entre como `visualizador` → **Eventos compartilhados** → **Detalhes**: veja imagens e reproduza vídeos.
-5. Entre como `visualizador2`: o evento não aparece.
-6. Volte como `autor`, **revogue**; como `visualizador`, o evento some.
-7. Feche e reabra: tudo continua salvo (o banco fica fora da pasta do projeto).
+Administrador
+- Cadastra, edita, ativa/desativa e exclui usuários; define o perfil; redefine senhas.
+- Lista e filtra usuários por nome, login e perfil.
+- Não tem acesso ao conteúdo dos eventos.
 
-## 3. Mídias: formatos e limites
+Autor
+- Cadastra, edita, exclui, lista, ordena e filtra os próprios eventos (nome, período, local).
+- Adiciona, visualiza (miniatura e ampliada), reproduz e remove imagens e vídeos.
+- Compartilha cada evento com um ou mais visualizadores, vê quem tem acesso e revoga.
+- Exporta e importa seus eventos (JSON e binário), menu Dados.
+- Não altera nem vê eventos de outros autores.
 
-As mídias são gravadas **como BLOB dentro do SQLite** (tabela `midia`), junto com uma miniatura PNG, e não
-dependem dos arquivos originais após o cadastro.
+Visualizador
+- Lista e filtra apenas os eventos compartilhados com ele (nome, período, local, autor).
+- Abre os detalhes, amplia as imagens e reproduz os vídeos.
 
-| Tipo | Formatos | Tamanho máximo | Outras regras |
-|---|---|---|---|
-| Imagem | PNG, JPEG, GIF, BMP | 10 MB | até 40 megapixels; precisa ser decodificável |
-| Vídeo | MP4, MOV, WEBM, MKV, AVI | 50 MB | reproduzido no player padrão do sistema |
+Todos os perfis
+- Login com senha protegida (hash PBKDF2 com salt) e bloqueio após 5 tentativas erradas.
+- Troca da própria senha em "Minha conta" (o perfil não pode ser alterado pelo próprio usuário).
+- Confirmação antes de exclusões e revogações.
 
-O formato é conferido pela **assinatura binária** (bytes iniciais), não só pela extensão: um `.png` que
-não é PNG é recusado. Nomes de arquivo são higienizados (sem caminhos ou caracteres de controle).
+As permissões são verificadas na camada de serviço, não apenas escondendo botões.
 
-## 4. Exportação e importação
 
-Menu **Dados** (perfil Autor). Dois formatos, ambos com eventos, mídias (conteúdo completo) e
-compartilhamentos:
+## 4. Mídias, exportação e importação
 
-| Formato | Extensão | Conteúdo |
-|---|---|---|
-| Texto (JSON) | `.json` | legível; mídias em Base64 |
-| Binário | `.gevt` | `GEVT` + versão + registros com tamanho prefixado (`DataOutputStream`) |
+- Imagens: PNG, JPEG, GIF, BMP — até 10 MB e 40 megapixels.
+- Vídeos: MP4, MOV, WEBM, MKV, AVI — até 50 MB (reproduzidos no player do sistema).
+- O conteúdo das imagens e dos vídeos é gravado dentro do SQLite (BLOB), com miniatura.
+- O formato é validado pelo conteúdo do arquivo, não só pela extensão.
+- Exportação/importação: JSON (.json) e binário (.gevt), com eventos, mídias e
+  compartilhamentos. A importação é atômica e informa duplicados e erros de leitura.
+- Arquivos de exemplo: exemplos/midias/ (para cadastrar) e exemplos/exportacao/ (para importar).
 
-Importação: tudo ou nada (transação); ids são regenerados e relações refeitas; compartilhamentos são
-religados pelo **login** do visualizador (avisos se ele não existir); eventos iguais (nome+data+local) são
-ignorados com aviso; arquivos corrompidos/truncados geram mensagem clara sem alterar o banco.
-Exemplos gerados a partir dos dados de demonstração: [`exemplos/exportacao/`](exemplos/exportacao).
 
 ## 5. Testes, cobertura e auditoria
 
-| Objetivo | Comando |
-|---|---|
-| Unitários | `mvn -B test` |
-| Todos (unit + integração + caixa-preta + segurança + E2E) + JaCoCo | `mvn -B verify` (com tela) |
-| Idem em servidor sem tela | `xvfb-run -a -s "-screen 0 1366x850x24" mvn -B verify` |
-| Análise estática de segurança | `mvn -B -Psecurity -DskipTests compile spotbugs:check` |
-| Vulnerabilidades em dependências (precisa de internet/NVD) | `mvn -B -Pdependency-check verify -DskipTests` |
-| Segredos no repositório | `scripts/verificar-segredos.sh` |
-| Tudo + resumo | `scripts/verificar.sh` → `target/verificacao.md` |
+No Windows use mvnw.cmd; no Linux/macOS use ./mvnw.
 
-Relatórios: `target/surefire-reports`, `target/failsafe-reports`, **cobertura em
-`target/site/jacoco/index.html`**, capturas do E2E em `target/e2e-screenshots`.
-Cópias da última execução real estão em [`docs/relatorios/`](docs/relatorios).
+    mvnw.cmd -B test                      testes unitários
+    mvnw.cmd -B verify                    todos os testes + relatório de cobertura
+    mvnw.cmd -B -Psecurity -DskipTests compile spotbugs:check
+                                          análise estática de segurança
+    mvnw.cmd -B -Pdependency-check verify -DskipTests
+                                          vulnerabilidades em dependências (requer internet)
 
-Resultado da última execução: **197 testes, 0 falhas** (123 unitários + 74 de integração/caixa-preta/
-segurança/E2E); cobertura **85,6% de linhas** e **70,4% de ramificações**; SpotBugs/FindSecBugs **0 achados**
-após correções. Detalhes em [`docs/TESTES.md`](docs/TESTES.md) e
-[`docs/AUDITORIA_SEGURANCA.md`](docs/AUDITORIA_SEGURANCA.md).
+Durante o "verify" o teste E2E abre e opera as janelas sozinho; não use o mouse até terminar.
+Em Linux sem interface gráfica: xvfb-run -a ./mvnw -B verify
+
+Resultados gerados:
+- target/surefire-reports e target/failsafe-reports   resultados dos testes
+- target/site/jacoco/index.html                        cobertura (linhas e ramificações)
+
+Última execução: 197 testes, 0 falhas (123 unitários, 17 de integração, 47 de caixa-preta,
+8 de segurança, 2 E2E pela interface); cobertura de 85,6% das linhas e 70,4% das ramificações;
+análise estática sem achados. Cópia desses relatórios: docs/relatorios/
+
 
 ## 6. Instalador
 
-```bash
-mvn -B -Pinstaller package -DskipTests -Djpackage.type=deb   # Linux (.deb) – requer fakeroot
-mvn -B -Pinstaller package -DskipTests -Djpackage.type=msi   # Windows (.msi) – requer WiX 3
-mvn -B -Pinstaller package -DskipTests -Djpackage.type=dmg   # macOS (.dmg)
-mvn -B -Pinstaller package -DskipTests                       # pasta executável (app-image), qualquer SO
-```
+O instalador do Windows (.msi) foi enviado junto com este trabalho. Ele já inclui o Java:
+basta instalar e abrir "GerenciadorEventos" pelo menu Iniciar.
 
-Saída em `target/instalador/`. O pacote embute o runtime Java (o computador de destino não precisa de Java),
-cria atalho no menu e usa o ícone próprio. Os dados ficam em `~/.gerenciador-eventos`, independente do local
-de instalação. Testado: `.deb` gerado e executado em Linux (captura acima).
-Instalar no Debian/Ubuntu: `sudo apt install ./target/instalador/gerenciadoreventos_1.0.0_amd64.deb`.
+Para gerar novamente (no próprio sistema operacional de destino):
 
-**Windows sem precisar de máquina Windows:** o workflow [`.github/workflows/instalador-windows.yml`](.github/workflows/instalador-windows.yml)
-gera, a cada push (ou manualmente em *Actions → Instalador Windows → Run workflow*), o instalador `.msi` e uma
-versão portátil `.zip`. Baixe em *Actions* → execução mais recente → *Artifacts* → `gerenciador-eventos-windows`.
+    mvnw.cmd -B -Pinstaller package -DskipTests -Djpackage.type=msi    Windows (requer WiX 3)
+    ./mvnw -B -Pinstaller package -DskipTests -Djpackage.type=deb      Linux (requer fakeroot)
 
-## 7. Documentação
+O pacote é criado em target/instalador/.
 
-| Documento | Conteúdo |
-|---|---|
-| [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) | Camadas, classes, relacionamentos, modelo de dados, decisões |
-| [`docs/TESTES.md`](docs/TESTES.md) | Estratégia, cenários de caixa-preta, resultados e interpretação da cobertura |
-| [`docs/AUDITORIA_SEGURANCA.md`](docs/AUDITORIA_SEGURANCA.md) | Auditoria (confirmado / suspeito / sem problema) e como cada conclusão foi obtida |
-| [`docs/USO_DE_IA.md`](docs/USO_DE_IA.md) | Registro do uso de agente de IA: ferramentas, tarefas delegadas, prompts, decisões |
-| [`CLAUDE.md`](CLAUDE.md) e [`.claude/`](.claude) | Harness do agente e skills (testes, cobertura, auditoria, caixa-preta, instalador) |
-| [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md) | **Vídeo e capturas do sistema funcionando** (roteiro completo de compartilhamento e revogação) |
-| [`docs/PERSONAS.md`](docs/PERSONAS.md) | Personas de demonstração: quem é cada usuário, o que vê e que cenário demonstra |
-| [`docs/img/`](docs/img) | Capturas de tela das telas (geradas pelo teste E2E) |
 
-## 8. Estrutura
+## 7. Conteúdo da entrega
 
-```
-src/main/java/br/edu/prj/eventos
-├── App.java                 ponto de entrada (splash → login)
-├── config/                  configuração, composição de dependências, dados de demonstração
-├── domain/                  entidades (records) e enums
-├── repository/              interfaces de persistência
-│   └── jdbc/                implementação SQLite (único lugar com SQL)
-├── service/                 regras de negócio e permissões
-│   ├── security/ midia/ io/ exception/
-├── controller/              fachada para a interface (Resultado<T>)
-└── view/                    Swing: telas, diálogos, componentes, tema, ícones
-src/test/java/...            unitários, integracao, caixapreta, seguranca, e2e
-```
-
-## 9. Integrantes
-
-- Rafaela Beber Coelho
-
-A lista é exibida na tela **Sobre** e fica em `src/main/resources/app.properties` (`app.integrantes`, nomes separados por ";").
+    docs/EVIDENCIAS.md            vídeo e capturas de todas as telas em funcionamento
+    docs/evidencias/              vídeo da demonstração (demonstracao.mp4)
+    docs/PERSONAS.md              usuários de exemplo e o que cada um demonstra
+    docs/ARQUITETURA.md           camadas, classes, relacionamentos e decisões técnicas
+    docs/TESTES.md                estratégia, cenários de caixa-preta e análise da cobertura
+    docs/AUDITORIA_SEGURANCA.md   auditoria: confirmados, suspeitos, sem problema
+    docs/USO_DE_IA.md             uso do agente de IA: tarefas, prompts e decisões
+    docs/relatorios/              relatórios reais de testes, cobertura e análise estática
+    CLAUDE.md e .claude/skills/   harness e skills do agente (testes, cobertura, auditoria)
+    scripts/                      verificação completa, resumo de cobertura, busca de segredos
+    exemplos/                     mídias e arquivos de exportação de exemplo
+    src/main/java/                código-fonte
+    src/test/java/                testes (unitários, integração, caixa-preta, segurança, E2E)
